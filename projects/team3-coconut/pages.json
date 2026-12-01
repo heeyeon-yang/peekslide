@@ -196,13 +196,129 @@
           ]
         }
       ]
+    },
+    "13": {
+      "layers": [
+        {
+          "id": "a1",
+          "src": "layers/a1.webp",
+          "rect": [
+            144,
+            328,
+            1514.5,
+            411
+          ],
+          "anim": "pop",
+          "zoom": 1.02,
+          "delay": 0.12,
+          "round": 0
+        },
+        {
+          "id": "t1",
+          "src": "layers/t1.webp",
+          "rect": [
+            168,
+            308,
+            291,
+            41
+          ],
+          "anim": "pop",
+          "zoom": 1,
+          "delay": 0.24,
+          "round": 0
+        },
+        {
+          "id": "a2",
+          "src": "layers/a2.webp",
+          "rect": [
+            144,
+            478,
+            1374.5,
+            265
+          ],
+          "anim": "pop",
+          "zoom": 1.02,
+          "delay": 0.12,
+          "round": 0
+        },
+        {
+          "id": "t2",
+          "src": "layers/t2.webp",
+          "rect": [
+            168,
+            458,
+            199,
+            41
+          ],
+          "anim": "pop",
+          "zoom": 1,
+          "delay": 0.24,
+          "round": 0
+        },
+        {
+          "id": "a3",
+          "src": "layers/a3.webp",
+          "rect": [
+            155.33,
+            485.33,
+            1363.5,
+            425
+          ],
+          "anim": "pop",
+          "zoom": 1.02,
+          "delay": 0.12,
+          "round": 0
+        },
+        {
+          "id": "t3",
+          "src": "layers/t3.webp",
+          "rect": [
+            179,
+            465,
+            296,
+            41
+          ],
+          "anim": "pop",
+          "zoom": 1,
+          "delay": 0.24,
+          "round": 0
+        }
+      ],
+      "steps": [
+        {
+          "show": [
+            "a1",
+            "t1"
+          ]
+        },
+        {
+          "hide": [
+            "a1",
+            "t1"
+          ],
+          "show": [
+            "a2",
+            "t2"
+          ]
+        },
+        {
+          "hide": [
+            "a2",
+            "t2"
+          ],
+          "show": [
+            "a3",
+            "t3"
+          ]
+        }
+      ]
+    },
+    "14": {
+      "skip": true
+    },
+    "15": {
+      "skip": true
     }
   },
-  "groups": [
-    [
-      13,
-      14,
-      15
-    ]
-  ]
+  "groups": []
 }

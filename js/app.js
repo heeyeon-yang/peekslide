@@ -33,6 +33,7 @@
     (d.groups || []).forEach(g => { if (Array.isArray(g)) g.forEach(p => { if (!grp.has(p)) grp.set(p, g); }); });
     const out = [];
     for (let p = 1; p <= d.total; p++) {
+      if (d.pages?.[p]?.skip) continue;
       const g = grp.get(p);
       if (g && g[0] !== p) continue;
       const fr = g ? g.filter(x => x >= 1 && x <= d.total) : [p];
@@ -149,7 +150,7 @@
   };
   const layerHtml = (n, vis) => (pinfo(n).layers || []).map(L => {
     const [x, y, w, h] = L.rect || [0, 0, 1920, 1080];
-    return `<img class="lyr${vis.has(L.id) ? ' on' : ''}" data-id="${L.id}" data-a="${L.anim || 'fade'}" alt="" src="${fileOf(L.src)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${L.round || 0}px">`;
+    return `<img class="lyr${vis.has(L.id) ? ' on' : ''}" data-id="${L.id}" data-a="${L.anim || 'fade'}" alt="" src="${fileOf(L.src)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${L.round || 0}px;--z:${L.zoom ?? 1.02};--d:${L.delay || 0}s">`;
   }).join('');
   const visAt = (n, k) => {
     const v = new Set();
