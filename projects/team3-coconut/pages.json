@@ -200,115 +200,65 @@
     "13": {
       "layers": [
         {
-          "id": "a1",
-          "src": "layers/a1.webp",
+          "id": "s1",
+          "src": "layers/s1.webp",
           "rect": [
-            144,
-            328,
-            1514.5,
-            411
-          ],
-          "anim": "pop",
-          "zoom": 1.02,
-          "delay": 0.12,
-          "round": 0
-        },
-        {
-          "id": "t1",
-          "src": "layers/t1.webp",
-          "rect": [
-            168,
-            308,
-            291,
-            41
+            60,
+            242,
+            1777,
+            542
           ],
           "anim": "pop",
           "zoom": 1,
-          "delay": 0.24,
-          "round": 0
+          "delay": 0.22
         },
         {
-          "id": "a2",
-          "src": "layers/a2.webp",
+          "id": "s2",
+          "src": "layers/s2.webp",
           "rect": [
-            144,
-            478,
-            1374.5,
-            265
-          ],
-          "anim": "pop",
-          "zoom": 1.02,
-          "delay": 0.12,
-          "round": 0
-        },
-        {
-          "id": "t2",
-          "src": "layers/t2.webp",
-          "rect": [
-            168,
-            458,
-            199,
-            41
+            55,
+            341,
+            1808,
+            409
           ],
           "anim": "pop",
           "zoom": 1,
-          "delay": 0.24,
-          "round": 0
+          "delay": 0.22
         },
         {
-          "id": "a3",
-          "src": "layers/a3.webp",
+          "id": "s3",
+          "src": "layers/s3.webp",
           "rect": [
-            155.33,
-            485.33,
-            1363.5,
-            425
-          ],
-          "anim": "pop",
-          "zoom": 1.02,
-          "delay": 0.12,
-          "round": 0
-        },
-        {
-          "id": "t3",
-          "src": "layers/t3.webp",
-          "rect": [
-            179,
-            465,
-            296,
-            41
+            55,
+            324,
+            1808,
+            623
           ],
           "anim": "pop",
           "zoom": 1,
-          "delay": 0.24,
-          "round": 0
+          "delay": 0.22
         }
       ],
       "steps": [
         {
           "show": [
-            "a1",
-            "t1"
+            "s1"
           ]
         },
         {
           "hide": [
-            "a1",
-            "t1"
+            "s1"
           ],
           "show": [
-            "a2",
-            "t2"
+            "s2"
           ]
         },
         {
           "hide": [
-            "a2",
-            "t2"
+            "s2"
           ],
           "show": [
-            "a3",
-            "t3"
+            "s3"
           ]
         }
       ]
@@ -318,6 +268,120 @@
     },
     "15": {
       "skip": true
+    },
+    "61": {
+      "layers": [
+        {
+          "id": "c",
+          "src": "layers/c61.webp",
+          "rect": [
+            116,
+            310,
+            656,
+            562
+          ],
+          "anim": "sweep",
+          "auto": true,
+          "delay": 0.15,
+          "css": "--from:-14deg;--to:176deg;--cx:336px;--cy:280px;--dur:1.8s"
+        },
+        {
+          "id": "b1",
+          "src": "layers/b61_1.webp",
+          "rect": [
+            926,
+            203,
+            824,
+            205
+          ],
+          "anim": "rise",
+          "auto": true,
+          "delay": 0.1
+        },
+        {
+          "id": "b2",
+          "src": "layers/b61_2.webp",
+          "rect": [
+            926,
+            445,
+            824,
+            282
+          ],
+          "anim": "rise",
+          "auto": true,
+          "delay": 0.65
+        },
+        {
+          "id": "b3",
+          "src": "layers/b61_3.webp",
+          "rect": [
+            926,
+            764,
+            824,
+            205
+          ],
+          "anim": "rise",
+          "auto": true,
+          "delay": 1.2
+        }
+      ]
+    },
+    "62": {
+      "layers": [
+        {
+          "id": "c",
+          "src": "layers/c62.webp",
+          "rect": [
+            116,
+            310,
+            656,
+            562
+          ],
+          "anim": "sweep",
+          "auto": true,
+          "delay": 0.15,
+          "css": "--from:146deg;--to:200deg;--cx:336px;--cy:280px;--dur:1.8s"
+        },
+        {
+          "id": "b1",
+          "src": "layers/b62_1.webp",
+          "rect": [
+            926,
+            203,
+            824,
+            209
+          ],
+          "anim": "rise",
+          "auto": true,
+          "delay": 0.1
+        },
+        {
+          "id": "b2",
+          "src": "layers/b62_2.webp",
+          "rect": [
+            926,
+            445,
+            824,
+            286
+          ],
+          "anim": "rise",
+          "auto": true,
+          "delay": 0.65
+        },
+        {
+          "id": "b3",
+          "src": "layers/b62_3.webp",
+          "rect": [
+            926,
+            762,
+            824,
+            235
+          ],
+          "anim": "rise",
+          "auto": true,
+          "delay": 1.2
+        }
+      ]
     }
   },
   "groups": []

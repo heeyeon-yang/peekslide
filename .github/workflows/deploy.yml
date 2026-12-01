@@ -42,7 +42,7 @@ jobs:
       - name: Upload slides and fonts
         run: |
           if [ -d dist/projects ]; then
-            aws s3 sync dist/projects s3://${{ vars.S3_BUCKET }}/projects --delete --cache-control "public,max-age=3600"
+            aws s3 sync dist/projects s3://${{ vars.S3_BUCKET }}/projects --delete --cache-control "no-cache"
           fi
           if [ -d dist/assets ]; then
             aws s3 sync dist/assets s3://${{ vars.S3_BUCKET }}/assets --delete --cache-control "public,max-age=3600"

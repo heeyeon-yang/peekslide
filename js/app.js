@@ -150,7 +150,7 @@
   };
   const layerHtml = (n, vis) => (pinfo(n).layers || []).map(L => {
     const [x, y, w, h] = L.rect || [0, 0, 1920, 1080];
-    return `<img class="lyr${vis.has(L.id) ? ' on' : ''}" data-id="${L.id}" data-a="${L.anim || 'fade'}" alt="" src="${fileOf(L.src)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${L.round || 0}px;--z:${L.zoom ?? 1.02};--d:${L.delay || 0}s">`;
+    return `<img class="lyr${vis.has(L.id) && !L.auto ? ' on' : ''}" data-id="${L.id}"${L.auto ? ' data-auto="1"' : ''} data-a="${L.anim || 'fade'}" alt="" src="${fileOf(L.src)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${L.round || 0}px;--z:${L.zoom ?? 1};--d:${L.delay || 0}s${L.css ? ';' + L.css : ''}">`;
   }).join('');
   const visAt = (n, k) => {
     const v = new Set();
@@ -216,7 +216,7 @@
     const fl = $('#flows');
     if (fl) { fl.classList.toggle('still', !anim); fl.innerHTML = (h?.flow || []).map(flowHtml).join(''); }
     const vis = visAt(pn, st);
-    document.querySelectorAll('#lyrs .lyr').forEach(el => el.classList.toggle('on', vis.has(el.dataset.id)));
+    document.querySelectorAll('#lyrs .lyr').forEach(el => el.classList.toggle('on', vis.has(el.dataset.id) || !!el.dataset.auto));
     const l = slides();
     const total = s.frames.reduce((a, p) => a + steps(p).length, 0) + s.frames.length - 1;
     const k = s.frames.slice(0, fi).reduce((a, p) => a + steps(p).length + 1, 0) + st;
@@ -244,6 +244,7 @@
       el.innerHTML = media(pn);
       stage.insertBefore(el, $('#fxwrap'));
       $('#lyrs').innerHTML = layerHtml(pn, visAt(pn, st));
+      void $('#lyrs').offsetWidth; // auto 레이어가 처음부터 애니메이션되도록 스타일 확정
       setTimeout(() => olds.forEach(o => o.remove()), 220);
       fx(anim); qa(cur); requestAnimationFrame(fit);
       [pn + 1, pn - 1].forEach(m => { if (m >= 1 && m <= D.total) new Image().src = imgOf(m); });
