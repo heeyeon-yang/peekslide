@@ -143,7 +143,9 @@
       const [x, y, w, h] = v.rect || [160, 200, 1600, 760], pos = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
       vid = v.kind === 'youtube'
         ? `<iframe class="vid" style="${pos}" src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0" allow="autoplay;fullscreen;encrypted-media" allowfullscreen></iframe>`
-        : `<video class="vid" style="${pos}" src="${fileOf(v.src)}" controls playsinline></video>`;
+        : v.expand
+          ? `<video class="vid xv"${v.next ? ' data-next="1"' : ''} style="${pos};border-radius:${v.round ?? 20}px" src="${fileOf(v.src)}" preload="auto" playsinline></video>`
+          : `<video class="vid" style="${pos}" src="${fileOf(v.src)}" controls playsinline></video>`;
     }
     const img = `<img alt="${i.title}" src="${imgOf(n)}" onerror="this.remove()">`;
     return `${ph}${i.pan ? `<div class="pan">${img}</div>` : img}${vid}`;
@@ -258,7 +260,17 @@
     show(true, false);
   }
 
+  // expand 영상: 다음(클릭/키) → 슬라이드 전체로 커지며 재생, 끝나면 다음 페이지(next) 또는 원위치
+  const xv = () => [...document.querySelectorAll('#stage .sl')].pop()?.querySelector('.xv');
+  const xPlay = v => { v.classList.add('play'); v.currentTime = 0; const p = v.play(); if (p) p.catch(() => { v.muted = true; v.play(); }); };
+  const xStop = v => { v.pause(); v.classList.remove('play'); v.dataset.done = '1'; };
+  document.addEventListener('ended', e => { const v = e.target; if (!v.classList?.contains('xv')) return; xStop(v); if (v.dataset.next) step(1); }, true);
   const step = d => {
+    const v = xv();
+    if (v) {
+      if (v.classList.contains('play')) { xStop(v); if (d < 0) return; }
+      else if (d > 0 && !v.dataset.done && !v.error) { xPlay(v); return; }
+    }
     const l = slides(), s = slideOf(cur), i = l.findIndex(x => x.id === cur), pn = s.frames[fi];
     if (d > 0) {
       if (st < steps(pn).length) { st++; fx(true); }
@@ -345,10 +357,20 @@
   $('#bQ').onclick = toggleQA;
   $('#bPrev').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); step(-1); };
   $('#bNext').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); step(1); };
-  $('#stage').addEventListener('click', e => { if (!PS.edit?.active() && !e.target.closest('.vid')) step(1); });
+  $('#stage').addEventListener('click', e => {
+    if (PS.edit?.active() || e.target.closest('.vid:not(.xv)')) return;
+    const v = xv();
+    if (v?.classList.contains('play')) { v.paused ? v.play() : v.pause(); return; }
+    step(1);
+  });
   addEventListener('keydown', e => {
     if (['VIDEO', 'INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (PS.edit?.active()) return PS.edit.key(e);
+    const pv = xv();
+    if (pv?.classList.contains('play')) {
+      if (e.key === ' ') { e.preventDefault(); pv.paused ? pv.play() : pv.pause(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); xStop(pv); return; }
+    }
     const k = e.key, viewing = body.classList.contains('viewing');
     if (/^t$/i.test(k)) toggleTheme();
     else if (/^b$/i.test(k)) cycleAccent();

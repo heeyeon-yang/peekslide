@@ -91,7 +91,7 @@ body.viewing #view{animation:enter .3s cubic-bezier(.2,.8,.2,1)}
 .lyr[data-a="pop"].on{opacity:1;transform:scale(var(--z,1));filter:blur(0);transition:opacity .45s cubic-bezier(.2,.8,.2,1) var(--d,0s),transform .6s cubic-bezier(.2,.8,.2,1) var(--d,0s),filter .45s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
 /* rise: 아래에서 살짝 올라오며 등장 */
 .lyr[data-a="rise"]{transform:translateY(18px);filter:blur(4px);transition:opacity .5s cubic-bezier(.2,.8,.2,1) var(--d,0s),transform .7s cubic-bezier(.2,.8,.2,1) var(--d,0s),filter .5s ease var(--d,0s)}
-.lyr[data-a="rise"].on{transform:none;filter:blur(0)}
+.lyr[data-a="rise"].on{transform:none;filter:none}
 /* sweep: 원형으로 색이 채워짐. --from 시작각(12시=0deg, 시계방향), --to 채울 각도, --cx/--cy 회전 중심(레이어 기준), --dur 시간 */
 @property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 .lyr[data-a="sweep"]{opacity:1;transform:none;clip-path:none;--a:0deg;-webkit-mask-image:conic-gradient(from var(--from,0deg) at var(--cx,50%) var(--cy,50%),#000 calc(var(--a) - 1deg),transparent var(--a));mask-image:conic-gradient(from var(--from,0deg) at var(--cx,50%) var(--cy,50%),#000 calc(var(--a) - 1deg),transparent var(--a));transition:--a var(--dur,1.8s) cubic-bezier(.45,.05,.25,1) var(--d,0s)}

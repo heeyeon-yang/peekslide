@@ -382,6 +382,36 @@
           "delay": 1.2
         }
       ]
+    },
+    "76": {
+      "video": {
+        "kind": "file",
+        "src": "video/76.mp4",
+        "rect": [
+          294,
+          241,
+          1333,
+          750
+        ],
+        "expand": true,
+        "next": true,
+        "round": 6
+      }
+    },
+    "81": {
+      "video": {
+        "kind": "file",
+        "src": "video/81.mp4",
+        "rect": [
+          220,
+          182,
+          1480,
+          810
+        ],
+        "expand": true,
+        "next": true,
+        "round": 20
+      }
     }
   },
   "groups": []
