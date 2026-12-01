@@ -126,5 +126,5 @@ body.admin.viewing #bE{display:inline-flex}
 body.edit #bE{display:none}
 
 /* expand 영상: 썸네일 자리에서 슬라이드 전체로 커지며 재생 */
-.xv{opacity:0;object-fit:cover;z-index:3;cursor:pointer;transition:left .6s cubic-bezier(.2,.8,.2,1),top .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),height .6s cubic-bezier(.2,.8,.2,1),border-radius .6s cubic-bezier(.2,.8,.2,1),opacity .2s .45s}
+.xv{opacity:0;object-fit:contain;z-index:3;cursor:pointer;transition:left .6s cubic-bezier(.2,.8,.2,1),top .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),height .6s cubic-bezier(.2,.8,.2,1),border-radius .6s cubic-bezier(.2,.8,.2,1),opacity .2s .45s}
 .xv.play{opacity:1;left:0!important;top:0!important;width:1920px!important;height:1080px!important;border-radius:0!important;transition:left .6s cubic-bezier(.2,.8,.2,1),top .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),height .6s cubic-bezier(.2,.8,.2,1),border-radius .6s cubic-bezier(.2,.8,.2,1),opacity .15s}
