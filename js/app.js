@@ -262,13 +262,15 @@
 
   // expand 영상: 다음(클릭/키) → 슬라이드 전체로 커지며 재생, 끝나면 다음 페이지(next) 또는 원위치
   const xv = () => [...document.querySelectorAll('#stage .sl')].pop()?.querySelector('.xv');
-  const xPlay = v => { v.classList.add('play'); v.currentTime = 0; const p = v.play(); if (p) p.catch(() => { v.muted = true; v.play(); }); };
-  const xStop = v => { v.pause(); v.classList.remove('play'); v.dataset.done = '1'; };
-  document.addEventListener('ended', e => { const v = e.target; if (!v.classList?.contains('xv')) return; xStop(v); if (v.dataset.next) step(1); }, true);
+  const xPlay = v => { v.classList.add('play'); v.controls = true; v.currentTime = 0; const p = v.play(); if (p) p.catch(() => { v.muted = true; v.play(); }); };
+  const xStop = v => { v.pause(); v.controls = false; v.classList.remove('play'); v.dataset.done = '1'; };
+  // 끝나면 전체 화면(마지막 장면)에 머묾 → Space/클릭/PageDown으로 다음 페이지
+  document.addEventListener('ended', e => { const v = e.target; if (v.classList?.contains('xv')) v.dataset.ended = '1'; }, true);
+  document.addEventListener('play', e => { const v = e.target; if (v.classList?.contains('xv')) delete v.dataset.ended; }, true);
   const step = d => {
     const v = xv();
     if (v) {
-      if (v.classList.contains('play')) { xStop(v); if (d < 0) return; }
+      if (v.classList.contains('play')) { if (d < 0) { xStop(v); return; } v.pause(); v.dataset.done = '1'; } // 다음: 줄어들지 않고 전체 화면에서 바로 다음 페이지로
       else if (d > 0 && !v.dataset.done && !v.error) { xPlay(v); return; }
     }
     const l = slides(), s = slideOf(cur), i = l.findIndex(x => x.id === cur), pn = s.frames[fi];
@@ -360,17 +362,26 @@
   $('#stage').addEventListener('click', e => {
     if (PS.edit?.active() || e.target.closest('.vid:not(.xv)')) return;
     const v = xv();
-    if (v?.classList.contains('play')) { v.paused ? v.play() : v.pause(); return; }
+    if (v?.classList.contains('play')) { if (v.dataset.ended) step(1); else if (e.target !== v) v.paused ? v.play() : v.pause(); return; }
     step(1);
   });
   addEventListener('keydown', e => {
+    // 확대 재생 중: Space 재생/정지, ←→ 5초 이동, ↑↓ 볼륨, Esc·PageUp 원위치, PageDown·Enter 다음 페이지
+    const pv = xv();
+    if (pv?.classList.contains('play') && !PS.edit?.active()) {
+      const k = e.key, ctl = {
+        ' ': () => pv.dataset.ended ? step(1) : pv.paused ? pv.play() : pv.pause(),
+        ArrowLeft: () => { pv.currentTime = Math.max(0, pv.currentTime - 5); },
+        ArrowRight: () => { pv.currentTime = Math.min(pv.duration || 0, pv.currentTime + 5); },
+        ArrowUp: () => { pv.muted = false; pv.volume = Math.min(1, +(pv.volume + .1).toFixed(2)); toast(`볼륨 ${Math.round(pv.volume * 100)}%`); },
+        ArrowDown: () => { pv.volume = Math.max(0, +(pv.volume - .1).toFixed(2)); toast(`볼륨 ${Math.round(pv.volume * 100)}%`); },
+        Escape: () => xStop(pv), PageUp: () => xStop(pv), Backspace: () => xStop(pv),
+        PageDown: () => step(1), Enter: () => step(1),
+      }[k];
+      if (ctl) { e.preventDefault(); e.stopPropagation(); ctl(); return; }
+    }
     if (['VIDEO', 'INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (PS.edit?.active()) return PS.edit.key(e);
-    const pv = xv();
-    if (pv?.classList.contains('play')) {
-      if (e.key === ' ') { e.preventDefault(); pv.paused ? pv.play() : pv.pause(); return; }
-      if (e.key === 'Escape') { e.preventDefault(); xStop(pv); return; }
-    }
     const k = e.key, viewing = body.classList.contains('viewing');
     if (/^t$/i.test(k)) toggleTheme();
     else if (/^b$/i.test(k)) cycleAccent();
