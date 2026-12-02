@@ -161,7 +161,7 @@
     return v;
   };
 
-  const FXSVG = '<svg viewBox="0 0 1920 1080"><defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><rect width="1920" height="1080" fill="#fff"/><g id="mh"></g></mask></defs><rect id="dimr" class="dim" width="1920" height="1080" mask="url(#m)" opacity="0"/><g id="rings"></g><g id="flows"></g></svg>';
+  const FXSVG = '<svg viewBox="0 0 1920 1080"><defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><rect width="1920" height="1080" fill="#fff"/><g id="mh"></g></mask></defs><rect id="dimr" class="dim" width="1920" height="1080" mask="url(#m)" opacity="0"/><g id="rings"></g></svg>';
   const lerp = (a, b, t) => a + (b - a) * t, ease = t => 1 - Math.pow(1 - t, 3);
   function spot(to, instant, ring, alpha, round, ringW) {
     const mh = $('#mh'), rg = $('#rings'), dm = $('#dimr');
@@ -239,7 +239,7 @@
       if (t !== tok) return;
       if (pinfo(pn).pan && im.naturalWidth) dims[pn] = { w: im.naturalWidth, h: im.naturalHeight };
       st = Math.min(st, steps(pn).length);
-      if (!$('#fxwrap')) { stage.innerHTML = `<div id="fxwrap">${FXSVG}</div><div id="lyrs"></div><div id="edit"></div>`; sp = []; spA = 0; }
+      if (!$('#fxwrap')) { stage.innerHTML = `<div id="fxwrap">${FXSVG}</div><div id="lyrs"></div><div id="flowwrap"><svg viewBox="0 0 1920 1080"><g id="flows"></g></svg></div><div id="edit"></div>`; sp = []; spA = 0; }
       if (slideSwap) spot([], true);
       const olds = [...stage.querySelectorAll('.sl')];
       const el = document.createElement('div');
