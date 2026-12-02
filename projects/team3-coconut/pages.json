@@ -197,6 +197,14 @@
         }
       ]
     },
+    "10": {
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/KT-Coconut-Cloud"
+        }
+      ]
+    },
     "13": {
       "present": {
         "img": "layers/13-base.webp",
