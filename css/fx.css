@@ -97,3 +97,5 @@ body.viewing #view{animation:enter .3s cubic-bezier(.2,.8,.2,1)}
 .lyr[data-a="sweep"]{opacity:1;transform:none;clip-path:none;--a:0deg;-webkit-mask-image:conic-gradient(from var(--from,0deg) at var(--cx,50%) var(--cy,50%),#000 calc(var(--a) - 1deg),transparent var(--a));mask-image:conic-gradient(from var(--from,0deg) at var(--cx,50%) var(--cy,50%),#000 calc(var(--a) - 1deg),transparent var(--a));transition:--a var(--dur,1.8s) cubic-bezier(.45,.05,.25,1) var(--d,0s)}
 .lyr[data-a="sweep"].on{--a:var(--to,360deg)}
 @media (prefers-reduced-motion:reduce){.lyr[data-a="pop"],.lyr[data-a="pop"].on,.lyr[data-a="rise"],.lyr[data-a="rise"].on{transition:opacity .2s;transform:none;filter:none}.lyr[data-a="sweep"]{transition:none}}
+/* fpk: 경로를 지나가는 캡슐 (움직임은 app.js runPk) */
+.fpk{fill:none;stroke-linecap:round;opacity:0}

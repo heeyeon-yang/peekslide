@@ -256,6 +256,7 @@
             ],
             "flow": [
               {
+                "pk": true,
                 "points": [
                   [
                     190,
@@ -267,15 +268,13 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 2,
-                "dur": 2.2
+                "w": 9,
+                "dur": 1.28,
+                "delay": 0.3,
+                "cycle": 8.32
               },
               {
+                "pk": true,
                 "points": [
                   [
                     675,
@@ -291,15 +290,13 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.8
+                "w": 9,
+                "dur": 1.03,
+                "delay": 1.68,
+                "cycle": 8.32
               },
               {
+                "zap": true,
                 "points": [
                   [
                     812,
@@ -310,108 +307,46 @@
                     541
                   ]
                 ],
-                "color": "#f59e0b",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "color": "#3b82f6",
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 2.81,
+                "cycle": 8.32
               },
               {
+                "glow": [
+                  666,
+                  508,
+                  70,
+                  62
+                ],
+                "color": "#3b82f6",
+                "dur": 1.0,
+                "delay": 3.16,
+                "cycle": 8.32
+              },
+              {
+                "zap": true,
                 "points": [
                   [
-                    875,
+                    730,
                     541
                   ],
                   [
-                    1021,
+                    812,
                     541
-                  ],
-                  [
-                    1021,
-                    434
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.5
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 4.26,
+                "cycle": 8.32
               },
               {
-                "points": [
-                  [
-                    966,
-                    317
-                  ],
-                  [
-                    1012,
-                    317
-                  ]
-                ],
-                "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
-              },
-              {
-                "points": [
-                  [
-                    1153,
-                    372
-                  ],
-                  [
-                    1153,
-                    433
-                  ]
-                ],
-                "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
-              },
-              {
-                "points": [
-                  [
-                    1243,
-                    436
-                  ],
-                  [
-                    1243,
-                    475
-                  ],
-                  [
-                    1140,
-                    475
-                  ],
-                  [
-                    1140,
-                    497
-                  ]
-                ],
-                "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
-              },
-              {
+                "zap": true,
                 "points": [
                   [
                     1162,
@@ -423,15 +358,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 4.61,
+                "cycle": 8.32
               },
               {
+                "zap": true,
                 "points": [
                   [
                     1275,
@@ -443,15 +377,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 4.96,
+                "cycle": 8.32
               },
               {
+                "zap": true,
                 "points": [
                   [
                     1400,
@@ -463,15 +396,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 5.31,
+                "cycle": 8.32
               },
               {
+                "zap": true,
                 "points": [
                   [
                     1504,
@@ -483,15 +415,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 5.66,
+                "cycle": 8.32
               },
               {
+                "zap": true,
                 "points": [
                   [
                     1607,
@@ -503,16 +434,19 @@
                   ]
                 ],
                 "color": "#ef4444",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 6.01,
+                "cycle": 8.32
               },
               {
+                "pk": true,
                 "points": [
+                  [
+                    1607,
+                    522
+                  ],
                   [
                     1701,
                     522
@@ -523,15 +457,13 @@
                   ]
                 ],
                 "color": "#ef4444",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 9,
+                "dur": 0.86,
+                "delay": 6.01,
+                "cycle": 8.32
               },
               {
+                "pk": true,
                 "points": [
                   [
                     1584,
@@ -542,14 +474,11 @@
                     678
                   ]
                 ],
-                "color": "#22c55e",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "color": "#3b82f6",
+                "w": 9,
+                "dur": 0.8,
+                "delay": 6.01,
+                "cycle": 8.32
               }
             ]
           },
@@ -562,6 +491,7 @@
             ],
             "flow": [
               {
+                "zap": true,
                 "points": [
                   [
                     201,
@@ -573,15 +503,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 0.3,
+                "cycle": 7.44
               },
               {
+                "zap": true,
                 "points": [
                   [
                     329,
@@ -593,15 +522,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 0.65,
+                "cycle": 7.44
               },
               {
+                "zap": true,
                 "points": [
                   [
                     446,
@@ -613,15 +541,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 1.0,
+                "cycle": 7.44
               },
               {
+                "pk": true,
                 "points": [
                   [
                     1737,
@@ -648,14 +575,11 @@
                     474
                   ]
                 ],
-                "color": "#22c55e",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 6,
-                "dur": 7.9
+                "color": "#3b82f6",
+                "w": 9,
+                "dur": 4.64,
+                "delay": 1.35,
+                "cycle": 7.44
               }
             ]
           },
@@ -668,6 +592,7 @@
             ],
             "flow": [
               {
+                "zap": true,
                 "points": [
                   [
                     187,
@@ -679,15 +604,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 0.3,
+                "cycle": 12.02
               },
               {
+                "zap": true,
                 "points": [
                   [
                     316,
@@ -699,15 +623,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 0.65,
+                "cycle": 12.02
               },
               {
+                "zap": true,
                 "points": [
                   [
                     435,
@@ -719,15 +642,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 1.0,
+                "cycle": 12.02
               },
               {
+                "zap": true,
                 "points": [
                   [
                     521,
@@ -759,15 +681,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 5,
-                "dur": 6.1
+                "w": 6,
+                "draw": 0.75,
+                "dur": 1.1,
+                "delay": 1.35,
+                "cycle": 12.02
               },
               {
+                "zap": true,
                 "points": [
                   [
                     1287,
@@ -779,75 +700,14 @@
                   ]
                 ],
                 "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 2.2,
+                "cycle": 12.02
               },
               {
-                "points": [
-                  [
-                    1448,
-                    834
-                  ],
-                  [
-                    1564,
-                    834
-                  ]
-                ],
-                "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
-              },
-              {
-                "points": [
-                  [
-                    1619,
-                    834
-                  ],
-                  [
-                    1736,
-                    834
-                  ]
-                ],
-                "color": "#3b82f6",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
-              },
-              {
-                "points": [
-                  [
-                    1763,
-                    807
-                  ],
-                  [
-                    1763,
-                    691
-                  ]
-                ],
-                "color": "#22c55e",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 1,
-                "dur": 1.2
-              },
-              {
+                "pk": true,
                 "points": [
                   [
                     1737,
@@ -862,16 +722,70 @@
                     804
                   ]
                 ],
-                "color": "#22c55e",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 2,
-                "dur": 2.8
+                "color": "#3b82f6",
+                "w": 9,
+                "dur": 1.64,
+                "delay": 2.55,
+                "cycle": 12.02
               },
               {
+                "zap": true,
+                "points": [
+                  [
+                    1448,
+                    834
+                  ],
+                  [
+                    1564,
+                    834
+                  ]
+                ],
+                "color": "#3b82f6",
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 4.29,
+                "cycle": 12.02
+              },
+              {
+                "zap": true,
+                "points": [
+                  [
+                    1619,
+                    834
+                  ],
+                  [
+                    1736,
+                    834
+                  ]
+                ],
+                "color": "#3b82f6",
+                "w": 6,
+                "draw": 0.25,
+                "dur": 0.6,
+                "delay": 4.64,
+                "cycle": 12.02
+              },
+              {
+                "pk": true,
+                "points": [
+                  [
+                    1763,
+                    807
+                  ],
+                  [
+                    1763,
+                    691
+                  ]
+                ],
+                "color": "#3b82f6",
+                "w": 9,
+                "dur": 0.8,
+                "delay": 4.99,
+                "cycle": 12.02
+              },
+              {
+                "pk": true,
                 "points": [
                   [
                     1737,
@@ -898,14 +812,11 @@
                     448
                   ]
                 ],
-                "color": "#22c55e",
-                "dot": true,
-                "w": 3,
-                "dash": 8,
-                "gap": 6,
-                "dotR": 5,
-                "dots": 6,
-                "dur": 8.0
+                "color": "#3b82f6",
+                "w": 9,
+                "dur": 4.68,
+                "delay": 5.89,
+                "cycle": 12.02
               }
             ]
           }

@@ -199,14 +199,46 @@
     return d + ` L${e[0]} ${e[1]}`;
   };
   const flowHtml = (f, i) => {
+    // glow: 아이콘 강조 [x,y,w,h]
+    if (f.glow) { const [x, y, w, h] = f.glow; return `<rect class="fpk" x="${x}" y="${y}" width="${w}" height="${h}" rx="${f.r ?? 10}" data-k="gl" data-a="${f.delay || 0}" data-d="${f.dur || 1}" data-t="${f.cycle || 0}" style="fill:${f.color || 'var(--accent)'};fill-opacity:.06;stroke:${f.color || 'var(--accent)'};stroke-width:2px;filter:drop-shadow(0 0 6px ${f.color || 'var(--accent)'})"/>`; }
     const p = f.points;
     if (!Array.isArray(p) || p.length < 2) return '';
+    // pk: 혜성(머리 캡슐 + 흐린 꼬리)이 경로를 지나감 / zap: 선이 방향대로 켜졌다 꺼짐. 주기 cycle 중 delay~delay+dur 구간에만 동작
+    const pl = () => p.reduce((a, q, k) => k ? a + Math.hypot(q[0] - p[k - 1][0], q[1] - p[k - 1][1]) : 0, 0);
+    const tm = `data-a="${f.delay || 0}" data-d="${f.dur || 1}" data-t="${f.cycle || 0}"`, col = f.color || 'var(--accent)';
+    if (f.pk) {
+      const L = pl(), h = f.len ?? 18, t = f.tail ?? 34, d = pathD(p, 0);
+      return `<path class="fpk" d="${d}" data-k="pk" ${tm} data-s="${t}" data-e="${-L - h + t}" style="stroke:${col};stroke-opacity:.4;stroke-width:${(f.w ?? 9) * .8}px;stroke-dasharray:${t} ${L + t * 2};stroke-dashoffset:${t}"/>`
+        + `<path class="fpk" d="${d}" data-k="pk" ${tm} data-s="${h}" data-e="${-L}" style="stroke:${col};stroke-width:${f.w ?? 9}px;stroke-dasharray:${h} ${L + h * 2};stroke-dashoffset:${h}"/>`;
+    }
+    if (f.zap) {
+      const L = pl();
+      return `<path class="fpk" d="${pathD(p, 0)}" data-k="zp" ${tm} data-w="${f.draw || .3}" data-l="${L}" style="stroke:${col};stroke-width:${f.w ?? 6}px;stroke-dasharray:${L} ${L + 2};stroke-dashoffset:${L}"/>`;
+    }
     const o = k => f[k] ?? EDEF[k], d = pathD(p, o('r')), w = o('w'), da = o('dash'), ga = o('gap'), n = Math.max(1, Math.round(o('dots')));
     const line = f.line === false ? '' :
       `<mask id="fm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><path class="fdraw" pathLength="1" style="stroke-width:${w + 24}px" d="${d}"/></mask>` +
       `<path class="fline" mask="url(#fm${i})" style="${f.color ? `stroke:${f.color};` : ''}stroke-width:${w}px;${da > 0 ? `stroke-dasharray:${da} ${ga};--fp:${da + ga}px;animation-duration:${(da + ga) / 24}s` : 'stroke-dasharray:none;animation:none'}" d="${d}"/>`;
     const dots = f.dot ? Array.from({ length: n }, (_, j) => `<circle class="fdot" r="${o('dotR')}" style="${f.color ? `fill:${f.color};` : ''}animation-delay:${f.line === false ? .1 : .8}s"><animateMotion dur="${o('dur')}s" begin="${-j * o('dur') / n}s" repeatCount="indefinite" path="${d}"/></circle>`).join('') : '';
     return line + dots;
+  };
+  // pk 캡슐 반복 재생 (Web Animations): 주기 T 중 [a, a+d] 구간에서만 이동
+  const runPk = fl => {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    fl.querySelectorAll('.fpk').forEach(el => {
+      const k = el.dataset.k, a0 = +el.dataset.a, d = +el.dataset.d, T = Math.max(+el.dataset.t || 0, a0 + d);
+      const a = a0 / T, b = Math.min(1, (a0 + d) / T), o = { duration: T * 1000, iterations: Infinity }, E = 'cubic-bezier(.45,0,.4,1)';
+      const fade = (fi, fo) => el.animate([{ offset: 0, opacity: 0 }, { offset: a, opacity: 0 }, { offset: Math.min(b, a + fi), opacity: 1 }, { offset: Math.max(a + fi, b - fo), opacity: 1 }, { offset: b, opacity: 0 }, { offset: 1, opacity: 0 }], o);
+      if (k === 'pk') {
+        const f = Math.min(.15 * (b - a), .2 / T);
+        el.animate([{ offset: 0, strokeDashoffset: el.dataset.s }, { offset: a, strokeDashoffset: el.dataset.s, easing: E }, { offset: b, strokeDashoffset: el.dataset.e }, { offset: 1, strokeDashoffset: el.dataset.e }], o);
+        fade(f, f);
+      } else if (k === 'zp') {
+        const w = Math.min(b, a + (+el.dataset.w) / T);
+        el.animate([{ offset: 0, strokeDashoffset: el.dataset.l }, { offset: a, strokeDashoffset: el.dataset.l, easing: 'cubic-bezier(.3,0,.2,1)' }, { offset: w, strokeDashoffset: 0 }, { offset: 1, strokeDashoffset: 0 }], o);
+        fade(.02 / T, Math.max(.02 / T, b - w));
+      } else fade(.2 / T, .25 / T);
+    });
   };
   function fx(anim) {
     const s = slideOf(cur), pn = s.frames[fi], h = st > 0 ? steps(pn)[st - 1] : null;
@@ -217,7 +249,7 @@
     }
     spot((h?.box || []).map(([x, y, w, ht]) => ({ x, y, w, h: ht })), !anim, !!h?.ring, h?.dim, h?.round, h?.ringW);
     const fl = $('#flows');
-    if (fl) { fl.classList.toggle('still', !anim); fl.innerHTML = (h?.flow || []).map(flowHtml).join(''); }
+    if (fl) { fl.classList.toggle('still', !anim); fl.innerHTML = (h?.flow || []).map(flowHtml).join(''); fl.ownerSVGElement?.setCurrentTime?.(0); runPk(fl); }
     const vis = visAt(pn, st);
     document.querySelectorAll('#lyrs .lyr').forEach(el => el.classList.toggle('on', vis.has(el.dataset.id) || !!el.dataset.auto));
     const l = slides();
