@@ -362,15 +362,16 @@
   $('#stage').addEventListener('click', e => {
     if (PS.edit?.active() || e.target.closest('.vid:not(.xv)')) return;
     const v = xv();
-    if (v?.classList.contains('play')) { if (v.dataset.ended) step(1); else if (e.target !== v) v.paused ? v.play() : v.pause(); return; }
+    if (v?.classList.contains('play')) { if (v.dataset.ended || v.ended) step(1); else if (e.target !== v) v.paused ? v.play() : v.pause(); return; }
     step(1);
   });
+  // 확대 재생 중 키: 영상 플레이어보다 먼저 받기 위해 capture 단계에서 처리
   addEventListener('keydown', e => {
     // 확대 재생 중: Space 재생/정지, ←→ 5초 이동, ↑↓ 볼륨, Esc·PageUp 원위치, PageDown·Enter 다음 페이지
     const pv = xv();
     if (pv?.classList.contains('play') && !PS.edit?.active()) {
       const k = e.key, ctl = {
-        ' ': () => pv.dataset.ended ? step(1) : pv.paused ? pv.play() : pv.pause(),
+        ' ': () => (pv.dataset.ended || pv.ended) ? step(1) : pv.paused ? pv.play() : pv.pause(),
         ArrowLeft: () => { pv.currentTime = Math.max(0, pv.currentTime - 5); },
         ArrowRight: () => { pv.currentTime = Math.min(pv.duration || 0, pv.currentTime + 5); },
         ArrowUp: () => { pv.muted = false; pv.volume = Math.min(1, +(pv.volume + .1).toFixed(2)); toast(`볼륨 ${Math.round(pv.volume * 100)}%`); },
@@ -380,6 +381,8 @@
       }[k];
       if (ctl) { e.preventDefault(); e.stopPropagation(); ctl(); return; }
     }
+  }, true);
+  addEventListener('keydown', e => {
     if (['VIDEO', 'INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (PS.edit?.active()) return PS.edit.key(e);
     const k = e.key, viewing = body.classList.contains('viewing');
