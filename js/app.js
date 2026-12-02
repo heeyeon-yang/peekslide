@@ -5,7 +5,8 @@
   let sp = [], spA = 0, raf = 0;
   const EDEF = { dim: .62, round: 14, ringW: 3, w: 3, dash: 10, gap: 8, r: 0, dotR: 5, dots: 1, dur: 2.2 };
   const H = (...a) => '#/d/' + [deckId, ...a].join('/');
-  const pinfo = n => ({ title: `${n}페이지`, ...(D.pages[n] || {}) });
+  // pages[n].present: 발표 모드에서만 덮어쓰는 설정 (img, layers, steps, skip 등)
+  const pinfo = n => { const p = D.pages[n] || {}; return { title: `${n}페이지`, ...p, ...(body.classList.contains('present') && p.present || {}) }; };
   const slideOf = id => SL.find(s => s.id === id);
   const frameOf = n => SL.find(s => s.frames.includes(n));
   const lastOf = s => s.frames[s.frames.length - 1];
@@ -26,14 +27,14 @@
   };
   const steps = n => { const i = pinfo(n); return i.pan && !i.steps ? panStops(n).slice(1).map(x => ({ pan: x })) : (i.steps || []); };
   const panAt = (n, k) => { if (!pinfo(n).pan) return null; let x = 0; steps(n).slice(0, k).forEach(s => { if (typeof s.pan === 'number') x = s.pan; }); return x; };
-  const imgOf = n => D.img.replace('{n}', n);
+  const imgOf = n => { const i = pinfo(n).img; return i ? fileOf(i) : D.img.replace('{n}', n); };
   const curPage = () => slideOf(cur).frames[fi];
   const buildSlides = d => {
     const grp = new Map();
     (d.groups || []).forEach(g => { if (Array.isArray(g)) g.forEach(p => { if (!grp.has(p)) grp.set(p, g); }); });
     const out = [];
     for (let p = 1; p <= d.total; p++) {
-      if (d.pages?.[p]?.skip) continue;
+      if (pinfo(p).skip) continue;
       const g = grp.get(p);
       if (g && g[0] !== p) continue;
       const fr = g ? g.filter(x => x >= 1 && x <= d.total) : [p];
@@ -298,20 +299,30 @@
       view(s.id, f, pendingLast ? 1e6 : 0); pendingLast = false;
     } else {
       clearStage();
-      body.classList.remove('viewing', 'present');
+      body.classList.remove('viewing', 'present'); remode();
       scope = h[2] === 'part' && partById(h[3]) ? h[3] : 'all'; grid();
       if (document.fullscreenElement) document.exitFullscreen();
     }
   }
   const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 3200); };
+  // 발표 모드 전환 시 슬라이드 목록(skip)과 현재 페이지(present 설정)를 다시 계산
+  let modeP = false;
+  const remode = () => {
+    const p = body.classList.contains('present');
+    if (!D || p === modeP) return;
+    modeP = p; SL = buildSlides(D);
+    if (!body.classList.contains('viewing')) return;
+    const s = frameOf(cur) || [...SL].reverse().find(x => x.id <= cur) || SL[0];
+    if (s.id !== cur) location.hash = H('p', s.id); else view(cur, 0, 0);
+  };
   function present() {
     if (!D) return;
     if (!body.classList.contains('viewing')) location.hash = H('p', slides()[0].id);
-    body.classList.add('present'); requestAnimationFrame(fit);
+    body.classList.add('present'); remode(); requestAnimationFrame(fit);
     (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : Promise.reject()).catch(() => toast('전체화면이 막혔어요. F11을 눌러주세요 (Esc로 종료)'));
   }
-  const endPresent = () => { body.classList.remove('present'); if (document.fullscreenElement) document.exitFullscreen(); requestAnimationFrame(fit); };
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { body.classList.remove('present'); requestAnimationFrame(fit); } });
+  const endPresent = () => { body.classList.remove('present'); remode(); if (document.fullscreenElement) document.exitFullscreen(); requestAnimationFrame(fit); };
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { body.classList.remove('present'); remode(); requestAnimationFrame(fit); } });
   const ACCENTS = [{ id: 'blue', label: 'Blue' }];
   const icon = () => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14c-1.66 0-3 1.34-3 3 0 1.31-1.16 2-2 2 .92 1.22 2.49 2 4 2 2.21 0 4-1.79 4-4 0-1.66-1.34-3-3-3zm13.71-9.37l-1.34-1.34c-.39-.39-1.02-.39-1.41 0L9 12.25 11.75 15l8.96-8.96c.39-.39.39-1.02 0-1.41z"/></svg>`;
   let modes = $('#modes');

@@ -198,76 +198,83 @@
       ]
     },
     "13": {
-      "layers": [
-        {
-          "id": "s1",
-          "src": "layers/s1.webp",
-          "rect": [
-            60,
-            242,
-            1777,
-            542
-          ],
-          "anim": "pop",
-          "zoom": 1,
-          "delay": 0.22
-        },
-        {
-          "id": "s2",
-          "src": "layers/s2.webp",
-          "rect": [
-            55,
-            341,
-            1808,
-            409
-          ],
-          "anim": "pop",
-          "zoom": 1,
-          "delay": 0.22
-        },
-        {
-          "id": "s3",
-          "src": "layers/s3.webp",
-          "rect": [
-            55,
-            324,
-            1808,
-            623
-          ],
-          "anim": "pop",
-          "zoom": 1,
-          "delay": 0.22
-        }
-      ],
-      "steps": [
-        {
-          "show": [
-            "s1"
-          ]
-        },
-        {
-          "hide": [
-            "s1"
-          ],
-          "show": [
-            "s2"
-          ]
-        },
-        {
-          "hide": [
-            "s2"
-          ],
-          "show": [
-            "s3"
-          ]
-        }
-      ]
+      "present": {
+        "img": "layers/13-base.webp",
+        "layers": [
+          {
+            "id": "s1",
+            "src": "layers/s1.webp",
+            "rect": [
+              60,
+              242,
+              1777,
+              542
+            ],
+            "anim": "pop",
+            "zoom": 1,
+            "delay": 0.22
+          },
+          {
+            "id": "s2",
+            "src": "layers/s2.webp",
+            "rect": [
+              55,
+              341,
+              1808,
+              409
+            ],
+            "anim": "pop",
+            "zoom": 1,
+            "delay": 0.22
+          },
+          {
+            "id": "s3",
+            "src": "layers/s3.webp",
+            "rect": [
+              55,
+              324,
+              1808,
+              623
+            ],
+            "anim": "pop",
+            "zoom": 1,
+            "delay": 0.22
+          }
+        ],
+        "steps": [
+          {
+            "show": [
+              "s1"
+            ]
+          },
+          {
+            "hide": [
+              "s1"
+            ],
+            "show": [
+              "s2"
+            ]
+          },
+          {
+            "hide": [
+              "s2"
+            ],
+            "show": [
+              "s3"
+            ]
+          }
+        ]
+      }
     },
     "14": {
-      "skip": true
+      "present": {
+        "skip": true
+      }
     },
     "15": {
-      "skip": true
+      "present": {
+        "skip": true
+      }
     },
     "61": {
       "layers": [
