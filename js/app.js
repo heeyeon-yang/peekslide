@@ -145,7 +145,7 @@
       vid = v.kind === 'youtube'
         ? `<iframe class="vid" style="${pos}" src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0" allow="autoplay;fullscreen;encrypted-media" allowfullscreen></iframe>`
         : v.expand
-          ? `<video class="vid xv"${v.next ? ' data-next="1"' : ''} style="${pos};border-radius:${v.round ?? 20}px" src="${fileOf(v.src)}" preload="auto" playsinline></video>`
+          ? `<video class="vid xv"${v.next ? ' data-next="1"' : ''} style="${pos};border-radius:${v.round ?? 20}px" src="${fileOf(v.src)}" preload="auto" playsinline${v.muted === false ? '' : ' muted'}></video>`
           : `<video class="vid" style="${pos}" src="${fileOf(v.src)}" controls playsinline></video>`;
     }
     const img = `<img alt="${i.title}" src="${imgOf(n)}" onerror="this.remove()">`;
