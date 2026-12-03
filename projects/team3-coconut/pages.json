@@ -1486,6 +1486,139 @@
           "css": "--tw:2.4s;--tn:1"
         }
       ]
+    },
+    "85": {
+      "layers": [
+        {
+          "id": "party",
+          "src": "layers/emo_party.webp",
+          "rect": [
+            654.4,
+            394.8,
+            91.2,
+            90.4
+          ],
+          "anim": "emoji",
+          "auto": true,
+          "delay": 0.2,
+          "css": "--r:-14deg;--fd:3.4s;--fy:-12px"
+        },
+        {
+          "id": "raise",
+          "src": "layers/emo_raise.webp",
+          "rect": [
+            1184.2,
+            391.1,
+            87.6,
+            81.6
+          ],
+          "anim": "emoji",
+          "auto": true,
+          "delay": 0.4,
+          "css": "--r:8deg;--fd:3.9s;--fy:-10px"
+        },
+        {
+          "id": "clap",
+          "src": "layers/emo_clap.webp",
+          "rect": [
+            652.8,
+            574.8,
+            78.5,
+            74.5
+          ],
+          "anim": "emoji",
+          "auto": true,
+          "delay": 0.6,
+          "css": "--r:-6deg;--fd:3.1s;--fy:-9px"
+        },
+        {
+          "id": "heart",
+          "src": "layers/emo_heart.webp",
+          "rect": [
+            1188.2,
+            596.5,
+            67.5,
+            59.1
+          ],
+          "anim": "emoji",
+          "auto": true,
+          "delay": 0.95,
+          "css": "--r:12deg;--fd:4.2s;--fy:-11px"
+        },
+        {
+          "id": "spark",
+          "src": "layers/emo_spark.webp",
+          "rect": [
+            1144.2,
+            455.8,
+            47.4,
+            44.5
+          ],
+          "anim": "emoji",
+          "auto": true,
+          "delay": 1.1,
+          "css": "--r:0deg;--fd:2.8s;--fy:-7px"
+        },
+        {
+          "id": "coco",
+          "src": "layers/emo_coco.webp",
+          "rect": [
+            834.2,
+            630.9,
+            71.6,
+            72.2
+          ],
+          "anim": "emoji",
+          "auto": true,
+          "delay": 0.75,
+          "css": "--r:-10deg;--fd:3.6s;--fy:-8px"
+        }
+      ],
+      "present": {
+        "jump": [
+          {
+            "label": "역할",
+            "page": 8
+          },
+          {
+            "label": "아키텍처",
+            "page": 12
+          },
+          {
+            "label": "Kubernetes",
+            "page": 20
+          },
+          {
+            "label": "DB",
+            "page": 31
+          },
+          {
+            "label": "네트워크",
+            "page": 36
+          },
+          {
+            "label": "보안",
+            "page": 42
+          },
+          {
+            "label": "AWS",
+            "page": 52
+          },
+          {
+            "label": "CI/CD",
+            "page": 60
+          },
+          {
+            "label": "개발",
+            "page": 69
+          },
+          {
+            "label": "모니터링",
+            "page": 73
+          }
+        ]
+      },
+      "retLabel": "Q&A로"
     }
   },
   "groups": []

@@ -265,6 +265,16 @@
       (lk.length ? `<h4>링크</h4>` + lk.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join('') : '');
     $('#qa').innerHTML = `<h3>${id}. ${i.title}</h3>` + (b || `<p>이 페이지에는 Q&A가 없습니다.</p>`);
   };
+  // 바로가기(jump): 발표 모드에서 pages[n].present.jump 버튼 표시. 이동하면 돌아가기 버튼(R 키)이 생김
+  let retTo = 0;
+  const renderNav = pn => {
+    const el = $('#nav2'); if (!el) return;
+    const pres = body.classList.contains('present');
+    if (!pres || cur === retTo) retTo = 0;
+    const j = pres ? (pinfo(pn).jump || []) : [];
+    el.innerHTML = (j.length ? `<div class="jbar">${j.map(x => `<button class="jb" data-go="${x.page}">${x.label}</button>`).join('')}</div>` : '')
+      + (retTo ? `<button class="jb ret" data-go="${retTo}" data-ret="1">↩ ${pinfo(retTo).retLabel || '돌아가기'}</button>` : '');
+  };
   function show(slideSwap, anim) {
     const s = slideOf(cur), pn = s.frames[fi], t = ++tok, stage = $('#stage'), im = new Image();
     im.src = imgOf(pn);
@@ -272,7 +282,7 @@
       if (t !== tok) return;
       if (pinfo(pn).pan && im.naturalWidth) dims[pn] = { w: im.naturalWidth, h: im.naturalHeight };
       st = Math.min(st, steps(pn).length);
-      if (!$('#fxwrap')) { stage.innerHTML = `<div id="fxwrap">${FXSVG}</div><div id="lyrs"></div><div id="flowwrap"><svg viewBox="0 0 1920 1080"><g id="flows"></g></svg></div><div id="edit"></div>`; sp = []; spA = 0; }
+      if (!$('#fxwrap')) { stage.innerHTML = `<div id="fxwrap">${FXSVG}</div><div id="lyrs"></div><div id="flowwrap"><svg viewBox="0 0 1920 1080"><g id="flows"></g></svg></div><div id="nav2"></div><div id="edit"></div>`; sp = []; spA = 0; }
       if (slideSwap) spot([], true);
       const olds = [...stage.querySelectorAll('.sl')];
       const el = document.createElement('div');
@@ -280,6 +290,7 @@
       el.innerHTML = media(pn);
       stage.insertBefore(el, $('#fxwrap'));
       $('#lyrs').innerHTML = layerHtml(pn, visAt(pn, st));
+      renderNav(pn);
       void $('#lyrs').offsetWidth; // auto 레이어가 처음부터 애니메이션되도록 스타일 확정
       setTimeout(() => olds.forEach(o => o.remove()), 220);
       fx(anim); qa(cur); requestAnimationFrame(fit);
@@ -404,6 +415,8 @@
   $('#bPrev').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); step(-1); };
   $('#bNext').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); step(1); };
   $('#stage').addEventListener('click', e => {
+    const g = e.target.closest('[data-go]');
+    if (g) { e.stopPropagation(); const to = +g.dataset.go; retTo = g.dataset.ret ? 0 : cur; location.hash = H('p', to); return; }
     if (PS.edit?.active() || e.target.closest('.vid:not(.xv)')) return;
     const v = xv();
     if (v?.classList.contains('play')) { if (v.dataset.ended || v.ended) step(1); else if (e.target !== v) v.paused ? v.play() : v.pause(); return; }
@@ -436,6 +449,7 @@
     else if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); step(1); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); step(-1); }
     else if (/^p$/i.test(k)) body.classList.contains('present') ? endPresent() : present();
+    else if (/^r$/i.test(k) && retTo) { const t = retTo; retTo = 0; location.hash = H('p', t); }
     else if (/^q$/i.test(k)) toggleQA();
     else if (/^e$/i.test(k)) PS.edit?.on();
     else if (k === 'Escape') body.classList.contains('present') ? endPresent() : back();

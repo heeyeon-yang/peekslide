@@ -117,3 +117,9 @@ body.viewing #view{animation:enter .3s cubic-bezier(.2,.8,.2,1)}
 .lyr[data-a="shine"].on{animation:lshine 1.2s cubic-bezier(.4,0,.2,1) var(--d,0s) both}
 @keyframes lshine{0%{opacity:1;background-position:160% 0}100%{opacity:1;background-position:-60% 0}}
 @media (prefers-reduced-motion:reduce){.lyr[data-a="ripple"].on,.lyr[data-a="twinkle"].on,.lyr[data-a="shine"].on{animation:none;opacity:0}}
+/* emoji: 통통 튀며 등장(scale) 후 둥실(translate) 반복. --r 기울기, --fy 둥실 높이, --fd 주기 */
+.lyr[data-a="emoji"]{transition:none;rotate:var(--r,0deg)}
+.lyr[data-a="emoji"].on{transform:none;animation:lbounce .9s cubic-bezier(.34,1.56,.64,1) var(--d,0s) both,lfloat var(--fd,3.6s) ease-in-out calc(var(--d,0s) + .9s) infinite alternate}
+@keyframes lbounce{0%{opacity:0;scale:.2}55%{opacity:1}100%{opacity:1;scale:1}}
+@keyframes lfloat{from{translate:0 0}to{translate:0 var(--fy,-10px)}}
+@media (prefers-reduced-motion:reduce){.lyr[data-a="emoji"].on{animation:none;opacity:1}}
