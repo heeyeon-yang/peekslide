@@ -223,6 +223,14 @@
     const dots = f.dot ? Array.from({ length: n }, (_, j) => `<circle class="fdot" r="${o('dotR')}" style="${f.color ? `fill:${f.color};` : ''}animation-delay:${f.line === false ? .1 : .8}s"><animateMotion dur="${o('dur')}s" begin="${-j * o('dur') / n}s" repeatCount="indefinite" path="${d}"/></circle>`).join('') : '';
     return line + dots;
   };
+  // 혜성: 하나의 캡슐(뒤쪽만 투명해지는 그라데이션)이 offset-path로 경로를 따라 이동, 꺾이는 곳에서 방향 회전
+  const cometHtml = f => {
+    const p = f.points; if (!Array.isArray(p) || p.length < 2) return '';
+    const col = f.color || 'var(--accent)', len = f.len ?? 40, w = f.w ?? 9, tm = `data-k="cm" data-a="${f.delay || 0}" data-d="${f.dur || 1}" data-t="${f.cycle || 0}"`;
+    // icon: 캡슐 대신 아이콘 이미지가 똑바로 선 채 경로를 따라감
+    if (f.icon) { const z = f.isz ?? 26; return `<div class="fpk fcm fic" ${tm} style="offset-path:path('${pathD(p, 0)}');offset-rotate:0deg;width:${z + 16}px;height:${z + 16}px;border-color:${f.ibd || col};background:${f.ibg || '#fff'}"><img alt="" src="${fileOf(f.icon)}" style="width:${z}px;height:${z}px;object-fit:contain"></div>`; }
+    return `<div class="fpk fcm" data-k="cm" data-a="${f.delay || 0}" data-d="${f.dur || 1}" data-t="${f.cycle || 0}" style="offset-path:path('${pathD(p, 0)}');width:${len}px;height:${w}px;border-radius:${w / 2}px;background:linear-gradient(90deg,transparent,${col} 42%,${col})"></div>`;
+  };
   // pk 캡슐 반복 재생 (Web Animations): 주기 T 중 [a, a+d] 구간에서만 이동
   const runPk = fl => {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -233,6 +241,10 @@
       if (k === 'pk') {
         const f = Math.min(.15 * (b - a), .2 / T);
         el.animate([{ offset: 0, strokeDashoffset: el.dataset.s }, { offset: a, strokeDashoffset: el.dataset.s, easing: E }, { offset: b, strokeDashoffset: el.dataset.e }, { offset: 1, strokeDashoffset: el.dataset.e }], o);
+        fade(f, f);
+      } else if (k === 'cm') {
+        const f = Math.min(.12 * (b - a), .15 / T);
+        el.animate([{ offset: 0, offsetDistance: '0%' }, { offset: a, offsetDistance: '0%', easing: E }, { offset: b, offsetDistance: '100%' }, { offset: 1, offsetDistance: '100%' }], o);
         fade(f, f);
       } else if (k === 'zp') {
         const w = Math.min(b, a + (+el.dataset.w) / T);
@@ -250,7 +262,9 @@
     }
     spot((h?.box || []).map(([x, y, w, ht]) => ({ x, y, w, h: ht })), !anim, !!h?.ring, h?.dim, h?.round, h?.ringW);
     const fl = $('#flows');
-    if (fl) { fl.classList.toggle('still', !anim); fl.innerHTML = (h?.flow || []).map(flowHtml).join(''); fl.ownerSVGElement?.setCurrentTime?.(0); runPk(fl); }
+    const fa = h?.flow || [], pkw = $('#pks');
+    if (fl) { fl.classList.toggle('still', !anim); fl.innerHTML = fa.filter(f => !f.pk || !pkw).map(flowHtml).join(''); fl.ownerSVGElement?.setCurrentTime?.(0); runPk(fl); }
+    if (pkw) { pkw.innerHTML = fa.filter(f => f.pk).map(cometHtml).join(''); runPk(pkw); }
     const vis = visAt(pn, st);
     document.querySelectorAll('#lyrs .lyr').forEach(el => el.classList.toggle('on', vis.has(el.dataset.id) || !!el.dataset.auto));
     // focus 레이어: 현재 단계 하이라이트(box) 안이면 .focus(움직임), 밖이면 .out(어둡게)
@@ -289,7 +303,7 @@
       if (t !== tok) return;
       if (pinfo(pn).pan && im.naturalWidth) dims[pn] = { w: im.naturalWidth, h: im.naturalHeight };
       st = Math.min(st, steps(pn).length);
-      if (!$('#fxwrap')) { stage.innerHTML = `<div id="fxwrap">${FXSVG}</div><div id="lyrs"></div><div id="flowwrap"><svg viewBox="0 0 1920 1080"><g id="flows"></g></svg></div><div id="nav2"></div><div id="edit"></div>`; sp = []; spA = 0; }
+      if (!$('#fxwrap')) { stage.innerHTML = `<div id="fxwrap">${FXSVG}</div><div id="lyrs"></div><div id="flowwrap"><svg viewBox="0 0 1920 1080"><g id="flows"></g></svg><div id="pks"></div></div><div id="nav2"></div><div id="edit"></div>`; sp = []; spA = 0; }
       if (slideSwap) spot([], true);
       const olds = [...stage.querySelectorAll('.sl')];
       const el = document.createElement('div');
@@ -366,8 +380,24 @@
     const s = frameOf(cur) || [...SL].reverse().find(x => x.id <= cur) || SL[0];
     if (s.id !== cur) location.hash = H('p', s.id); else view(cur, 0, 0);
   };
+  // 발표 모드 진입 시 덱 전체 이미지(슬라이드, 레이어, 발표용 배경)를 미리 받아 둠. 영상은 앞부분만.
+  const warmed = new Set();
+  const warmAll = () => {
+    if (!D || warmed.has(deckId)) return; warmed.add(deckId);
+    const urls = new Set(), add = u => u && urls.add(u);
+    for (let n = 1; n <= D.total; n++) {
+      add(D.img.replace('{n}', n));
+      const pg = D.pages[n] || {}, pr = pg.present || {};
+      [pg, pr].forEach(x => { if (x.img) add(fileOf(x.img)); (x.layers || []).forEach(L => add(fileOf(L.src))); (x.steps || []).forEach(st => (st.flow || []).forEach(f => f.icon && add(fileOf(f.icon)))); });
+    }
+    const list = [...urls]; let i = 0;
+    const next = () => { if (i >= list.length) return; const im = new Image(); im.onload = im.onerror = next; im.src = list[i++]; };
+    for (let k = 0; k < 4; k++) next();
+    for (let n = 1; n <= D.total; n++) { const v = (D.pages[n] || {}).video; if (v && v.kind === 'file') { const el = document.createElement('video'); el.preload = 'auto'; el.muted = true; el.src = fileOf(v.src); } }
+  };
   function present() {
     if (!D) return;
+    warmAll();
     if (!body.classList.contains('viewing')) location.hash = H('p', slides()[0].id);
     body.classList.add('present'); remode(); requestAnimationFrame(fit);
     (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : Promise.reject()).catch(() => toast('전체화면이 막혔어요. F11을 눌러주세요 (Esc로 종료)'));
