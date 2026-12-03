@@ -202,6 +202,10 @@
         {
           "label": "GitHub",
           "url": "https://github.com/KT-Coconut-Cloud"
+        },
+        {
+          "label": "서비스 앱 UI 체험",
+          "url": "https://heeyeon-yang.github.io/hybrid-privacy-viewer/"
         }
       ]
     },
