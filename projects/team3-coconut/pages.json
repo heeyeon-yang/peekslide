@@ -1431,9 +1431,10 @@
             184,
             76
           ],
-          "anim": "shine",
+          "anim": "iris",
           "auto": true,
-          "delay": 1.25
+          "delay": 1.3,
+          "css": "--io:.75;--id:7s"
         },
         {
           "id": "s1",
@@ -1484,64 +1485,323 @@
         {
           "box": [
             [
-              45,
-              182,
-              912,
-              283
+              61,
+              201,
+              879,
+              249
             ]
           ],
-          "round": 10
+          "round": 12
         },
         {
           "box": [
             [
-              46,
-              456,
-              911,
-              281
+              61,
+              473,
+              879,
+              249
             ]
           ],
-          "round": 10
+          "round": 12
         },
         {
           "box": [
             [
-              44,
-              729,
-              917,
-              279
+              61,
+              745,
+              879,
+              249
             ]
-          ]
+          ],
+          "round": 12
         },
         {
           "box": [
             [
-              960,
-              181,
-              921,
-              284
+              981,
+              201,
+              879,
+              249
             ]
-          ]
+          ],
+          "round": 12
         },
         {
           "box": [
             [
-              968,
-              461,
-              917,
-              278
+              981,
+              473,
+              879,
+              249
             ]
-          ]
+          ],
+          "round": 12
         },
         {
           "box": [
             [
-              964,
-              731,
-              916,
-              278
+              981,
+              745,
+              879,
+              249
             ]
-          ]
+          ],
+          "round": 12
+        }
+      ],
+      "img": "layers/84-base.webp",
+      "layers": [
+        {
+          "id": "L00",
+          "src": "layers/p84_L00.webp",
+          "rect": [
+            91.3,
+            288.7,
+            30.0,
+            30.7
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.4
+        },
+        {
+          "id": "L01",
+          "src": "layers/p84_L01.webp",
+          "rect": [
+            131.3,
+            286.0,
+            34.7,
+            35.3
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.58
+        },
+        {
+          "id": "L02",
+          "src": "layers/p84_L02.webp",
+          "rect": [
+            174.7,
+            288.7,
+            32.7,
+            30.7
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.76
+        },
+        {
+          "id": "L10",
+          "src": "layers/p84_L10.webp",
+          "rect": [
+            90.0,
+            553.3,
+            36.7,
+            36.0
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.4
+        },
+        {
+          "id": "L11",
+          "src": "layers/p84_L11.webp",
+          "rect": [
+            133.3,
+            553.3,
+            36.0,
+            36.0
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.58
+        },
+        {
+          "id": "L12",
+          "src": "layers/p84_L12.webp",
+          "rect": [
+            176.0,
+            556.7,
+            37.3,
+            32.0
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.76
+        },
+        {
+          "id": "L20",
+          "src": "layers/p84_L20.webp",
+          "rect": [
+            90.0,
+            831.3,
+            37.3,
+            26.0
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.4
+        },
+        {
+          "id": "L21",
+          "src": "layers/p84_L21.webp",
+          "rect": [
+            134.7,
+            828.0,
+            35.3,
+            35.3
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.58
+        },
+        {
+          "id": "L22",
+          "src": "layers/p84_L22.webp",
+          "rect": [
+            181.3,
+            827.3,
+            30.7,
+            34.7
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.76
+        },
+        {
+          "id": "R00",
+          "src": "layers/p84_R00.webp",
+          "rect": [
+            1011.3,
+            282.0,
+            36.0,
+            34.7
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.4
+        },
+        {
+          "id": "R01",
+          "src": "layers/p84_R01.webp",
+          "rect": [
+            1052.0,
+            283.3,
+            37.3,
+            35.3
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.58
+        },
+        {
+          "id": "R02",
+          "src": "layers/p84_R02.webp",
+          "rect": [
+            1094.0,
+            284.7,
+            38.7,
+            32.7
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.76
+        },
+        {
+          "id": "R10",
+          "src": "layers/p84_R10.webp",
+          "rect": [
+            1012.7,
+            554.7,
+            32.7,
+            33.3
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.4
+        },
+        {
+          "id": "R11",
+          "src": "layers/p84_R11.webp",
+          "rect": [
+            1053.3,
+            553.3,
+            35.3,
+            35.3
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.58
+        },
+        {
+          "id": "R12",
+          "src": "layers/p84_R12.webp",
+          "rect": [
+            1095.3,
+            556.7,
+            36.0,
+            31.3
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.76
+        },
+        {
+          "id": "R20",
+          "src": "layers/p84_R20.webp",
+          "rect": [
+            1011.3,
+            828.0,
+            33.3,
+            32.7
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.4
+        },
+        {
+          "id": "R21",
+          "src": "layers/p84_R21.webp",
+          "rect": [
+            1053.3,
+            826.7,
+            36.0,
+            35.3
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.58
+        },
+        {
+          "id": "R22",
+          "src": "layers/p84_R22.webp",
+          "rect": [
+            1096.7,
+            826.7,
+            35.3,
+            35.3
+          ],
+          "anim": "hop",
+          "auto": true,
+          "focus": true,
+          "delay": 0.76
         }
       ]
     },

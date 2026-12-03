@@ -153,8 +153,8 @@
   };
   const layerHtml = (n, vis) => (pinfo(n).layers || []).map(L => {
     const [x, y, w, h] = L.rect || [0, 0, 1920, 1080];
-    const tag = L.anim === 'shine' ? 'div' : 'img', mk = tag === 'div' ? `;-webkit-mask-image:url(${fileOf(L.src)});mask-image:url(${fileOf(L.src)})` : '';
-    return `<${tag} class="lyr${vis.has(L.id) && !L.auto ? ' on' : ''}" data-id="${L.id}"${L.auto ? ' data-auto="1"' : ''} data-a="${L.anim || 'fade'}" alt="" src="${fileOf(L.src)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${L.round || 0}px;--z:${L.zoom ?? 1};--d:${L.delay || 0}s${L.css ? ';' + L.css : ''}${mk}">${tag === 'div' ? '</div>' : ''}`;
+    const tag = ['shine', 'iris'].includes(L.anim) ? 'div' : 'img', mk = tag === 'div' ? `;-webkit-mask-image:url(${fileOf(L.src)});mask-image:url(${fileOf(L.src)})` : '';
+    return `<${tag} class="lyr${vis.has(L.id) && !L.auto ? ' on' : ''}" data-id="${L.id}"${L.auto ? ' data-auto="1"' : ''}${L.focus ? ` data-fz="${x},${y},${w},${h}"` : ''} data-a="${L.anim || 'fade'}" alt="" src="${fileOf(L.src)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${L.round || 0}px;--z:${L.zoom ?? 1};--d:${L.delay || 0}s${L.css ? ';' + L.css : ''}${mk}">${tag === 'div' ? '</div>' : ''}`;
   }).join('');
   const visAt = (n, k) => {
     const v = new Set();
@@ -253,6 +253,13 @@
     if (fl) { fl.classList.toggle('still', !anim); fl.innerHTML = (h?.flow || []).map(flowHtml).join(''); fl.ownerSVGElement?.setCurrentTime?.(0); runPk(fl); }
     const vis = visAt(pn, st);
     document.querySelectorAll('#lyrs .lyr').forEach(el => el.classList.toggle('on', vis.has(el.dataset.id) || !!el.dataset.auto));
+    // focus 레이어: 현재 단계 하이라이트(box) 안이면 .focus(움직임), 밖이면 .out(어둡게)
+    const fb = h?.box || [], fdim = 1 - (h?.dim ?? EDEF.dim);
+    document.querySelectorAll('#lyrs .lyr[data-fz]').forEach(el => {
+      const [x, y, w, hh] = el.dataset.fz.split(',').map(Number), cx = x + w / 2, cy = y + hh / 2;
+      const inn = fb.some(([X, Y, W, H]) => cx >= X && cx <= X + W && cy >= Y && cy <= Y + H);
+      el.style.setProperty('--fb', fdim); el.classList.toggle('focus', fb.length > 0 && inn); el.classList.toggle('out', fb.length > 0 && !inn);
+    });
     const l = slides();
     const total = s.frames.reduce((a, p) => a + steps(p).length, 0) + s.frames.length - 1;
     const k = s.frames.slice(0, fi).reduce((a, p) => a + steps(p).length + 1, 0) + st;
