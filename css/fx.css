@@ -88,7 +88,7 @@ body.viewing #view{animation:enter .3s cubic-bezier(.2,.8,.2,1)}
 
 /* pop: 이전 장면이 먼저 사라진 뒤 다음 장면이 살짝 커지며 등장 (겹치지 않음). --z 최종 배율, --d 등장 지연 */
 .lyr[data-a="pop"]{transform:scale(.97);filter:blur(6px);transform-origin:center;will-change:transform,opacity,filter;transition:opacity .22s cubic-bezier(.4,0,1,1),transform .22s cubic-bezier(.4,0,1,1),filter .22s cubic-bezier(.4,0,1,1)}
-.lyr[data-a="pop"].on{opacity:1;transform:scale(var(--z,1));filter:blur(0);transition:opacity .45s cubic-bezier(.2,.8,.2,1) var(--d,0s),transform .6s cubic-bezier(.2,.8,.2,1) var(--d,0s),filter .45s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+.lyr[data-a="pop"].on{opacity:1;transform:scale(var(--z,1));filter:blur(0);transition:opacity calc(.45s * var(--k,1)) cubic-bezier(.2,.8,.2,1) var(--d,0s),transform calc(.6s * var(--k,1)) cubic-bezier(.2,.8,.2,1) var(--d,0s),filter calc(.45s * var(--k,1)) cubic-bezier(.2,.8,.2,1) var(--d,0s)}
 /* rise: 아래에서 살짝 올라오며 등장 */
 .lyr[data-a="rise"]{transform:translateY(18px);filter:blur(4px);transition:opacity .5s cubic-bezier(.2,.8,.2,1) var(--d,0s),transform .7s cubic-bezier(.2,.8,.2,1) var(--d,0s),filter .5s ease var(--d,0s)}
 .lyr[data-a="rise"].on{transform:none;filter:none}

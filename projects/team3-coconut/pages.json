@@ -1325,6 +1325,167 @@
           "css": "--tw:2.4s;--tn:1"
         }
       ]
+    },
+    "63": {
+      "layers": [
+        {
+          "id": "h1",
+          "src": "layers/p63_h1.webp",
+          "rect": [
+            402.67,
+            260.67,
+            158.67,
+            44.67
+          ],
+          "anim": "pop",
+          "auto": true,
+          "delay": 0.35,
+          "zoom": 1,
+          "css": "--k:2.2"
+        },
+        {
+          "id": "st1",
+          "src": "layers/p82_star.webp",
+          "rect": [
+            547.34,
+            254.67,
+            20,
+            20
+          ],
+          "anim": "twinkle",
+          "auto": true,
+          "delay": 1.2,
+          "css": "--tw:2.4s;--tn:1"
+        },
+        {
+          "id": "h2",
+          "src": "layers/p63_h2.webp",
+          "rect": [
+            972.67,
+            260.67,
+            158.67,
+            44.67
+          ],
+          "anim": "pop",
+          "auto": true,
+          "delay": 0.35,
+          "zoom": 1,
+          "css": "--k:2.2"
+        },
+        {
+          "id": "st2",
+          "src": "layers/p82_star.webp",
+          "rect": [
+            1117.34,
+            254.67,
+            20,
+            20
+          ],
+          "anim": "twinkle",
+          "auto": true,
+          "delay": 1.3499999999999999,
+          "css": "--tw:2.4s;--tn:1"
+        }
+      ]
+    },
+    "64": {
+      "layers": [
+        {
+          "id": "h1",
+          "src": "layers/p64_h1.webp",
+          "rect": [
+            592.67,
+            260.67,
+            348.67,
+            44.67
+          ],
+          "anim": "pop",
+          "auto": true,
+          "delay": 0.35,
+          "zoom": 1,
+          "css": "--k:2.2"
+        },
+        {
+          "id": "st1",
+          "src": "layers/p82_star.webp",
+          "rect": [
+            927.34,
+            254.67,
+            20,
+            20
+          ],
+          "anim": "twinkle",
+          "auto": true,
+          "delay": 1.2,
+          "css": "--tw:2.4s;--tn:1"
+        }
+      ]
+    },
+    "65": {
+      "layers": [
+        {
+          "id": "h1",
+          "src": "layers/p65_h1.webp",
+          "rect": [
+            592.67,
+            260.67,
+            348.67,
+            44.67
+          ],
+          "anim": "pop",
+          "auto": true,
+          "delay": 0.35,
+          "zoom": 1,
+          "css": "--k:2.2"
+        },
+        {
+          "id": "st1",
+          "src": "layers/p82_star.webp",
+          "rect": [
+            927.34,
+            254.67,
+            20,
+            20
+          ],
+          "anim": "twinkle",
+          "auto": true,
+          "delay": 1.2,
+          "css": "--tw:2.4s;--tn:1"
+        }
+      ]
+    },
+    "66": {
+      "layers": [
+        {
+          "id": "h1",
+          "src": "layers/p66_h1.webp",
+          "rect": [
+            972.67,
+            260.67,
+            348.67,
+            44.67
+          ],
+          "anim": "pop",
+          "auto": true,
+          "delay": 0.35,
+          "zoom": 1,
+          "css": "--k:2.2"
+        },
+        {
+          "id": "st1",
+          "src": "layers/p82_star.webp",
+          "rect": [
+            1307.34,
+            254.67,
+            20,
+            20
+          ],
+          "anim": "twinkle",
+          "auto": true,
+          "delay": 1.2,
+          "css": "--tw:2.4s;--tn:1"
+        }
+      ]
     }
   },
   "groups": []
