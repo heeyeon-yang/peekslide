@@ -42,7 +42,7 @@
     }
     return out;
   };
-  const card = (s, i) => `<a class="card" style="--i:${Math.min(i, 24)}" href="${H('p', s.id)}"><div class="th"${D.pages[lastOf(s)]?.pan ? ' data-pan' : ''}><span>${s.id}</span><img loading="lazy" alt="" src="${imgOf(lastOf(s))}" onerror="this.remove()"></div><div class="cap"><b>p.${s.id}${s.frames.length > 1 ? '–' + lastOf(s) : ''}</b>${D.pages[s.id]?.title || ''}</div></a>`;
+  const card = (s, i) => `<a class="card" style="--i:${Math.min(i, 24)}" href="${H('p', s.id)}"><div class="th"${D.pages[lastOf(s)]?.pan ? ' data-pan' : ''}><span>${s.id}</span><img loading="lazy" alt="" src="${D.img.replace('{n}', lastOf(s))}" onerror="this.remove()"></div><div class="cap"><b>p.${s.id}${s.frames.length > 1 ? '–' + lastOf(s) : ''}</b>${D.pages[s.id]?.title || ''}</div></a>`;
   const name = p => p.title.replace(/^\d+\.\s*/, '');
   const num = p => `<i class="no">${p.id}</i>`;
   const sec = p => `<div class="sec-row"><h2>${num(p)}${name(p)}</h2>${p.desc ? `<span class="desc">${p.desc}</span>` : ''}<span class="tag">p.${p.range[0]}–${p.range[1]}</span></div>`;
@@ -153,7 +153,8 @@
   };
   const layerHtml = (n, vis) => (pinfo(n).layers || []).map(L => {
     const [x, y, w, h] = L.rect || [0, 0, 1920, 1080];
-    return `<img class="lyr${vis.has(L.id) && !L.auto ? ' on' : ''}" data-id="${L.id}"${L.auto ? ' data-auto="1"' : ''} data-a="${L.anim || 'fade'}" alt="" src="${fileOf(L.src)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${L.round || 0}px;--z:${L.zoom ?? 1};--d:${L.delay || 0}s${L.css ? ';' + L.css : ''}">`;
+    const tag = L.anim === 'shine' ? 'div' : 'img', mk = tag === 'div' ? `;-webkit-mask-image:url(${fileOf(L.src)});mask-image:url(${fileOf(L.src)})` : '';
+    return `<${tag} class="lyr${vis.has(L.id) && !L.auto ? ' on' : ''}" data-id="${L.id}"${L.auto ? ' data-auto="1"' : ''} data-a="${L.anim || 'fade'}" alt="" src="${fileOf(L.src)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${L.round || 0}px;--z:${L.zoom ?? 1};--d:${L.delay || 0}s${L.css ? ';' + L.css : ''}${mk}">${tag === 'div' ? '</div>' : ''}`;
   }).join('');
   const visAt = (n, k) => {
     const v = new Set();

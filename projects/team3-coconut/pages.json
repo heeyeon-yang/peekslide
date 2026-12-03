@@ -1212,6 +1212,119 @@
           ]
         }
       ]
+    },
+    "82": {
+      "img": "layers/82-base.webp",
+      "layers": [
+        {
+          "id": "ro",
+          "src": "layers/p82_ro.webp",
+          "rect": [
+            151.33,
+            479.83,
+            217.33,
+            217.33
+          ],
+          "anim": "bloom",
+          "auto": true,
+          "delay": 0.15
+        },
+        {
+          "id": "ri",
+          "src": "layers/p82_ri.webp",
+          "rect": [
+            181.67,
+            510.17,
+            156.67,
+            156.67
+          ],
+          "anim": "bloom",
+          "auto": true,
+          "delay": 0.35
+        },
+        {
+          "id": "num",
+          "src": "layers/p82_num.webp",
+          "rect": [
+            168,
+            550,
+            184,
+            76
+          ],
+          "anim": "pop",
+          "auto": true,
+          "delay": 0.65,
+          "zoom": 1
+        },
+        {
+          "id": "rip",
+          "src": "layers/p82_rip.webp",
+          "rect": [
+            148,
+            476.5,
+            224,
+            224
+          ],
+          "anim": "ripple",
+          "auto": true,
+          "delay": 1.0
+        },
+        {
+          "id": "shine",
+          "src": "layers/p82_num.webp",
+          "rect": [
+            168,
+            550,
+            184,
+            76
+          ],
+          "anim": "shine",
+          "auto": true,
+          "delay": 1.25
+        },
+        {
+          "id": "s1",
+          "src": "layers/p82_star.webp",
+          "rect": [
+            341.0,
+            477.0,
+            30,
+            30
+          ],
+          "anim": "twinkle",
+          "auto": true,
+          "delay": 1.15,
+          "css": "--tw:2.4s;--tn:1"
+        },
+        {
+          "id": "s2",
+          "src": "layers/p82_star.webp",
+          "rect": [
+            142.0,
+            510.0,
+            20,
+            20
+          ],
+          "anim": "twinkle",
+          "auto": true,
+          "delay": 1.4,
+          "css": "--tw:2.4s;--tn:1"
+        },
+        {
+          "id": "s3",
+          "src": "layers/p82_star.webp",
+          "rect": [
+            360.0,
+            664.0,
+            24,
+            24
+          ],
+          "anim": "twinkle",
+          "auto": true,
+          "delay": 1.6,
+          "css": "--tw:2.4s;--tn:1"
+        }
+      ]
     }
   },
   "groups": []

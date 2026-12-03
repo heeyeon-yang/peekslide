@@ -99,3 +99,21 @@ body.viewing #view{animation:enter .3s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.lyr[data-a="pop"],.lyr[data-a="pop"].on,.lyr[data-a="rise"],.lyr[data-a="rise"].on{transition:opacity .2s;transform:none;filter:none}.lyr[data-a="sweep"]{transition:none}}
 /* fpk: 경로를 지나가는 캡슐 (움직임은 app.js runPk) */
 .fpk{fill:none;stroke-linecap:round;opacity:0}
+/* tint: 회색 위로 색이 스며들듯 등장 (위치 이동 없음) */
+.lyr[data-a="tint"]{transform:none;transition:opacity .9s ease var(--d,0s)}
+/* bloom: 가운데서 퍼지며 등장 */
+.lyr[data-a="bloom"]{transform:scale(.45);transition:opacity .8s ease var(--d,0s),transform 1.1s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+.lyr[data-a="bloom"].on{transform:none}
+/* ripple: 원이 한 번 물결처럼 퍼지며 사라짐 */
+.lyr[data-a="ripple"]{transition:none}
+.lyr[data-a="ripple"].on{animation:lripple 1.6s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes lripple{0%{opacity:0;transform:scale(.98)}12%{opacity:1}100%{opacity:0;transform:scale(1.65)}}
+/* twinkle: 반짝이 한 번 */
+.lyr[data-a="twinkle"]{transition:none}
+.lyr[data-a="twinkle"].on{animation:ltwinkle var(--tw,1.2s) ease var(--d,0s) var(--tn,1) both}
+@keyframes ltwinkle{0%{opacity:0;transform:scale(0) rotate(-40deg)}40%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(.2) rotate(30deg)}}
+/* shine: 글자 안으로 빛줄기가 한 번 지나감 (mask = 레이어 이미지) */
+.lyr[data-a="shine"]{transition:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:linear-gradient(100deg,transparent 30%,var(--sc,#ffd978) 50%,transparent 70%) no-repeat;background-size:260% 100%;background-position:160% 0}
+.lyr[data-a="shine"].on{animation:lshine 1.2s cubic-bezier(.4,0,.2,1) var(--d,0s) both}
+@keyframes lshine{0%{opacity:1;background-position:160% 0}100%{opacity:1;background-position:-60% 0}}
+@media (prefers-reduced-motion:reduce){.lyr[data-a="ripple"].on,.lyr[data-a="twinkle"].on,.lyr[data-a="shine"].on{animation:none;opacity:0}}
