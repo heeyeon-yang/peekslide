@@ -1235,6 +1235,26 @@
           "auto": true,
           "delay": 1.2,
           "css": "--tw:2.4s;--tn:1"
+        },
+        {
+          "id": "low",
+          "src": "layers/p64_low.webp",
+          "rect": [
+            40,
+            466,
+            1840,
+            526
+          ],
+          "anim": "wipedown",
+          "delay": 0
+        }
+      ],
+      "img": "layers/64-base.webp",
+      "steps": [
+        {
+          "show": [
+            "low"
+          ]
         }
       ]
     },

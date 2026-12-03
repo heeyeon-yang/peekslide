@@ -136,3 +136,6 @@ body.viewing #view{animation:enter .3s cubic-bezier(.2,.8,.2,1)}
 .lyr[data-a="hop"].focus{animation:lhop 2.8s ease-in-out var(--d,0s) infinite}
 @keyframes lhop{0%,45%,100%{translate:0 0;rotate:0deg}12%{translate:0 -6px;rotate:-7deg}24%{translate:0 0;rotate:4deg}34%{rotate:0deg}}
 @media (prefers-reduced-motion:reduce){.lyr[data-a="hop"].focus{animation:none}}
+/* wipedown: 위에서 아래로 닦듯이 등장 */
+.lyr[data-a="wipedown"]{transform:none;clip-path:inset(0 0 100% 0);transition:opacity .2s var(--d,0s),clip-path var(--wd,1.3s) cubic-bezier(.65,0,.35,1) var(--d,0s)}
+.lyr[data-a="wipedown"].on{clip-path:inset(0 0 0 0)}
