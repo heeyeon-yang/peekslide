@@ -75,5 +75,5 @@ Resources:
 
 Outputs:
   LiveUrl:
-    Description: js/live.js 의 LIVE_URL 에 넣을 주소
+    Description: LIVE_URL for js/live.js
     Value: !Sub wss://${Api}.execute-api.${AWS::Region}.amazonaws.com/prod

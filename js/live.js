@@ -3,7 +3,7 @@
 (() => {
   const PS = window.PS;
   if (!PS) return;
-  const LIVE_URL = ''; // 배포 후 API Gateway WebSocket 주소 (wss://xxxx.execute-api.ap-northeast-2.amazonaws.com/prod)
+  const LIVE_URL = 'wss://k1dr9su6q6.execute-api.ap-northeast-2.amazonaws.com/prod'; // 배포 후 API Gateway WebSocket 주소 (wss://xxxx.execute-api.ap-northeast-2.amazonaws.com/prod)
   const DEV = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const URL_ = DEV ? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/__live` : LIVE_URL;
   const { $, body, toast } = PS;
