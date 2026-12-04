@@ -22,7 +22,7 @@ async function broadcast(db, net, room, msg) {
   }));
 }
 
-export async function handle(ev, db, net) {
+export async function handle(ev, db, net, auth = async () => false) {
   const { type, conn } = ev;
   if (type === "connect") return;
   if (type === "disconnect") {
@@ -41,31 +41,44 @@ export async function handle(ev, db, net) {
 
   if (m.a === "ping") return;
 
-  if (m.a === "create") {
+  // 세션 열기: 관리자만. 프로젝트(D#덱)마다 방 코드와 사람별 키를 고정해 두고, 열 때마다 같은 링크를 쓴다.
+  if (m.a === "open" || m.a === "create") {
+    if (!(await auth(m.token))) return reply({ t: "error", m: "관리자 로그인이 필요해요. 다시 로그인해 주세요." });
     const deck = typeof m.deck === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(m.deck) ? m.deck : null;
     if (!deck || !Array.isArray(m.parts) || m.parts.length > 30) return reply({ t: "error", m: "세션 정보가 올바르지 않아요." });
     const parts = m.parts
       .filter(p => p && typeof p.id === "string" && Array.isArray(p.range) && int(p.range[0], 1, 9999) && int(p.range[1], 1, 9999))
       .map(p => ({ id: p.id.slice(0, 20), title: clean(p.title, 60), range: [p.range[0], p.range[1]], name: clean(p.name, 20) }));
     const hostName = clean(m.me, 20) || "호스트";
+    const old = m.reset ? null : await db.getDeck(deck);
+    const oldByName = {};
+    if (old) for (const [k, n] of Object.entries(old.keys || {})) oldByName[n] = k;
     const owners = {}, keys = {}, byName = {};
     for (const p of parts) {
       if (!p.name) continue;
       owners[p.id] = p.name;
-      if (p.name !== hostName && !byName[p.name]) { const k = key(); byName[p.name] = k; keys[k] = p.name; }
+      if (p.name !== hostName && !byName[p.name]) { const k = oldByName[p.name] || key(); byName[p.name] = k; keys[k] = p.name; }
     }
+    const roomCode = (old && old.room) || roomId();
+    const host = (old && old.host) || key();
+    if (m.reset) { const prev = await db.getDeck(deck); if (prev && prev.room !== roomCode) await db.delRoom(prev.room); } // 링크 새로 만들기: 이전 방은 닫음
+    await db.putDeck({ deck, room: roomCode, host, keys });
+    const live = await db.getRoom(roomCode);
     const room = {
-      id: roomId(), deck, host: key(), hostName, keys,
+      id: roomCode, deck, host, hostName, keys,
       parts: parts.map(({ id, title, range }) => ({ id, title, range })), owners,
-      state: okPos(m.state) ? { p: m.state.p, f: m.state.f, s: m.state.s } : { p: 1, f: 0, s: 0 }, rev: 0, conns: {}
+      state: live ? live.state : okPos(m.state) ? { p: m.state.p, f: m.state.f, s: m.state.s } : { p: 1, f: 0, s: 0 },
+      rev: live ? live.rev : 0, conns: live ? live.conns || {} : {}
     };
     await db.putRoom(room);
-    return reply({ t: "created", room: room.id, host: room.host, keys: byName });
+    if (live) await broadcast(db, net, room, { t: "info", room: { id: room.id, deck, parts: room.parts, owners, hostName } });
+    return reply({ t: "created", room: room.id, host, keys: byName });
   }
 
   if (m.a === "join") {
-    const room = await db.getRoom(clean(m.room, 12));
-    if (!room) return reply({ t: "error", m: "세션이 없거나 이미 끝났어요." });
+    const code = clean(m.room, 12);
+    const room = await db.getRoom(code);
+    if (!room) return reply((await db.getLink(code)) ? { t: "wait" } : { t: "error", m: "없는 링크예요. 호스트에게 링크를 다시 받아 주세요." });
     const k = clean(m.k, 40);
     const me = k && k === room.host ? { name: room.hostName, host: true }
       : k && room.keys[k] ? { name: room.keys[k], host: false }
@@ -103,8 +116,11 @@ export async function handle(ev, db, net) {
 
 // 메모리 저장소 (로컬 개발용)
 export function memoryDb() {
-  const rooms = new Map(), conns = new Map();
+  const rooms = new Map(), conns = new Map(), decks = new Map(), links = new Map();
   return {
+    getDeck: async d => decks.get(d) || null,
+    putDeck: async v => { const o = decks.get(v.deck); if (o && o.room !== v.room) links.delete(o.room); decks.set(v.deck, v); links.set(v.room, v.deck); },
+    getLink: async r => links.get(r) || null,
     getRoom: async id => rooms.get(id) || null,
     putRoom: async r => { rooms.set(r.id, r); },
     delRoom: async id => { rooms.delete(id); },

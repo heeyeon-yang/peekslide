@@ -13,7 +13,7 @@ const frame = text => {
 export function attachLive(httpServer) {
   const db = memoryDb(), socks = new Map();
   const net = { send: async (id, msg) => { const s = socks.get(id); if (!s || s.destroyed) return false; s.write(frame(JSON.stringify(msg))); return true; } };
-  const run = ev => handle(ev, db, net).catch(e => console.error("[live]", e));
+  const run = ev => handle(ev, db, net, async () => true).catch(e => console.error("[live]", e));
 
   httpServer.on("upgrade", (req, sock) => {
     if (!req.url.startsWith("/__live")) return;

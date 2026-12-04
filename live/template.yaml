@@ -4,6 +4,12 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: PeekSlide live presentation sessions
 
+Parameters:
+  AdminTokenSecret:
+    Type: String
+    NoEcho: true
+    Description: TOKEN_SECRET of peekslide-admin-api (only admins can open a session)
+
 Resources:
   Table:
     Type: AWS::DynamoDB::Table
@@ -31,7 +37,7 @@ Resources:
       Architectures: [arm64]
       MemorySize: 256
       Timeout: 10
-      Environment: { Variables: { TABLE: !Ref Table } }
+      Environment: { Variables: { TABLE: !Ref Table, TOKEN_SECRET: !Ref AdminTokenSecret } }
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
         - Statement:

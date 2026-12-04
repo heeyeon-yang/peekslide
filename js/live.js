@@ -12,7 +12,7 @@
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   if (DEV) body.classList.add('dev');
 
-  let ws = null, S = null, ping = 0, retry = 0, lastDeny = 0, onCreated = null;
+  let ws = null, S = null, ping = 0, retry = 0, lastDeny = 0, onCreated = null, waitT = 0;
   // S: { room, k, me, info:{deck,parts,owners,hostName}, state, rev, myRev, people, user, keys, ended }
 
   const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
@@ -59,13 +59,15 @@
 
   function on(m) {
     if (m.t === 'created') {
+      clearTimeout(waitT);
       S = { room: m.room, k: m.host, keys: m.keys, people: [] };
       try { sessionStorage.setItem('peek:live:' + m.room, JSON.stringify(m.keys)); } catch (e) {}
+      if (PS.deckId) save('peek:live:' + PS.deckId, { ...(read('peek:live:' + PS.deckId) || {}), room: m.room, host: m.host, keys: m.keys });
       history.replaceState(null, '', linkFor(m.host).replace(location.origin, '').replace(/#.*$/, '') + location.hash);
       send({ a: 'join', room: S.room, k: S.k });
       onCreated?.done(); onCreated = null;
     } else if (m.t === 'joined') {
-      Object.assign(S, { me: m.me, info: m.room, state: m.state, rev: m.rev, myRev: -1 });
+      Object.assign(S, { me: m.me, info: m.room, state: m.state, rev: m.rev, myRev: -1, waiting: false });
       if (!S.keys) { try { S.keys = JSON.parse(sessionStorage.getItem('peek:live:' + S.room) || 'null'); } catch (e) {} }
       body.classList.add('live'); PS.remode();
       apply();
@@ -76,19 +78,26 @@
       S.state = m.state; S.rev = m.rev; S.myRev = -1;
       if (m.by && S.me && m.by !== S.me.name && ctlAt(m.state.p) !== ctlAt(PS.pos.p) && ctlAt(m.state.p) === S.me.name) toast('이제 내 차례예요. 직접 넘겨 주세요');
       apply();
+    } else if (m.t === 'wait') {
+      // 고정 링크로 먼저 들어온 경우: 호스트가 세션을 열 때까지 기다렸다가 자동 참가
+      if (!S) return;
+      S.waiting = true; bar();
+      clearTimeout(waitT); waitT = setTimeout(() => { if (S && S.waiting) send({ a: 'join', room: S.room, k: S.k }); }, 8000);
+    } else if (m.t === 'info') {
+      if (S && S.info) { S.info = m.room; bar(); }
     } else if (m.t === 'people') {
       if (S) { S.people = m.list; bar(); }
     } else if (m.t === 'error') {
       toast(m.m || '오류가 났어요.');
-      if (!S || !S.me) leave(true);
+      if (!S || !S.me) { const w = S && S.waiting; leave(true); if (w) toast(m.m || '링크가 더 이상 유효하지 않아요.'); }
     } else if (m.t === 'end') {
-      toast('세션이 끝났어요.'); leave(true);
+      toast('발표가 끝났어요. 같은 링크로 다음 발표에도 들어올 수 있어요.'); leave(true);
     }
   }
 
   function leave(quiet) {
     if (S) S.ended = true;
-    clearInterval(ping);
+    clearInterval(ping); clearTimeout(waitT);
     try { ws && ws.close(); } catch (e) {}
     ws = null; S = null;
     body.classList.remove('live'); PS.remode();
@@ -101,6 +110,11 @@
   const el = document.createElement('div');
   el.id = 'live'; el.hidden = true; document.body.appendChild(el);
   function bar() {
+    if (S && !S.me && S.waiting) {
+      el.hidden = false;
+      el.innerHTML = `<span class="dot wait"></span><b>함께 발표</b><span>대기 중 · 호스트가 세션을 열면 자동으로 시작돼요</span><button data-l="leave">나가기</button>`;
+      return;
+    }
     if (!S || !S.me) { el.innerHTML = ''; el.hidden = true; return; }
     el.hidden = false;
     const ctl = ctlAt(PS.pos.p), mine = S.me.host || ctl === S.me.name, off = !ws || ws.readyState !== 1;
@@ -125,12 +139,14 @@
     const D = PS.D;
     if (!D) return;
     if (S && S.me) return S.me.host ? showLinks() : toast('이미 세션에 참가 중이에요.');
+    if (S && S.waiting) leave(true);
     const parts = D.parts && D.parts.length ? D.parts : [{ id: 'all', title: '전체', range: [1, D.total] }];
     const mem = read('peek:live:' + D.id) || {};
-    const d = dlg(`<form><h3>함께 발표</h3><p class="sub">파트마다 발표자를 적으면 그 사람이 자기 파트를 직접 넘깁니다. 비워 둔 파트는 호스트가 넘겨요.</p>` +
+    const d = dlg(`<form><h3>함께 발표</h3><p class="sub">파트마다 발표자를 적으면 그 사람이 자기 파트를 넘깁니다. 비워 둔 파트는 호스트가 넘겨요. 링크는 이 프로젝트에 고정되어 다음 발표에도 그대로 쓸 수 있어요.</p>` +
       `<label class="lr"><span>내 이름 (호스트)</span><input name="me" maxlength="20" value="${esc(mem.me || '')}" placeholder="예: Jade" required></label>` +
       parts.map(p => `<label class="lr"><span>${esc(p.title)} <small>p.${p.range[0]}–${p.range[1]}</small></span><input data-part="${esc(p.id)}" maxlength="20" value="${esc((mem.names || {})[p.id] || '')}" placeholder="발표자 이름"></label>`).join('') +
-      `<p class="err" role="alert"></p><div class="row"><button class="btn" type="button" data-x>취소</button><button class="btn solid" type="submit"><span>세션 만들기</span></button></div></form>`);
+      (mem.room ? `<label class="tg2"><input type="checkbox" name="reset"><span>링크 새로 만들기 <small>(이전에 보낸 링크는 더 이상 안 돼요)</small></span></label>` : '') +
+      `<p class="err" role="alert"></p><div class="row"><button class="btn" type="button" data-x>취소</button><button class="btn solid" type="submit"><span>세션 열기</span></button></div></form>`);
     const f = d.querySelector('form'), err = f.querySelector('.err');
     d.querySelector('[data-x]').onclick = () => d.close();
     f.onsubmit = e => {
@@ -138,9 +154,9 @@
       const me = f.me.value.trim(), names = {};
       f.querySelectorAll('[data-part]').forEach(i => { if (i.value.trim()) names[i.dataset.part] = i.value.trim(); });
       if (!me) return;
-      save('peek:live:' + D.id, { me, names });
+      save('peek:live:' + D.id, { ...(read('peek:live:' + D.id) || {}), me, names });
       err.textContent = '연결 중…';
-      const msg = { a: 'create', deck: D.id, me, state: PS.pos, parts: parts.map(p => ({ id: p.id, title: p.title, range: p.range, name: names[p.id] || '' })) };
+      const msg = { a: 'open', deck: D.id, me, state: PS.pos, reset: !!(f.reset && f.reset.checked), token: PS.admin?.token?.() || '', parts: parts.map(p => ({ id: p.id, title: p.title, range: p.range, name: names[p.id] || '' })) };
       onCreated = { open: () => send(msg), done: () => { d.close(); showLinks(); } };
       if (ws && ws.readyState === 1) send(msg);
       else if (!connect()) { err.textContent = ''; onCreated = null; }
@@ -151,7 +167,7 @@
     if (!S || !S.room) return;
     const keys = S.keys || {};
     const rows = Object.entries(keys).map(([n, k]) => `<div class="lk"><span>${esc(n)}</span><button class="btn" type="button" data-c="${esc(linkFor(k))}">링크 복사</button></div>`).join('');
-    const d = dlg(`<h3>링크 보내기</h3><p class="sub">발표자에게 각자 링크를 보내 주세요. 링크를 열면 자동으로 그 사람으로 들어옵니다.</p>` +
+    const d = dlg(`<h3>링크 보내기</h3><p class="sub">발표자에게 각자 링크를 보내 주세요. 링크를 열면 자동으로 그 사람으로 들어옵니다. 같은 링크를 다음 발표에도 쓸 수 있어요.</p>` +
       (rows || '<p class="sub">지정한 발표자가 없어요. 호스트만 넘길 수 있어요.</p>') +
       `<div class="lk"><span>보기 전용 <small>(넘길 수 없음)</small></span><button class="btn" type="button" data-c="${esc(linkFor(''))}">링크 복사</button></div>` +
       `<div class="row"><button class="btn" type="button" data-x>닫기</button><button class="btn solid" type="button" data-p><span>발표 모드 시작</span></button></div>`);
