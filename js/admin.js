@@ -1,18 +1,23 @@
 (() => {
   const API = 'https://zxwg2aezqnipns6ad44bt2rhae0nlrau.lambda-url.ap-northeast-2.on.aws'; // 끝에 / 없이
   const PS = window.PS, $ = PS.$, K = 'peek:admin';
+  // 로컬(localhost)에서는 로그인 서버 없이 바로 관리자. 저장은 npm run dev 에서만 된다.
+  const DEV = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const tok = () => { try { return sessionStorage.getItem(K); } catch (e) { return null; } };
   const put = t => { try { t ? sessionStorage.setItem(K, t) : sessionStorage.removeItem(K); } catch (e) {} };
   const exp = t => { try { return JSON.parse(atob(t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))).exp; } catch (e) { return 0; } };
-  const valid = () => { const t = tok(); return !!t && exp(t) > Date.now(); };
+  const valid = () => { if (DEV) return true; const t = tok(); return !!t && exp(t) > Date.now(); };
 
   // 편집기는 로그인한 뒤에만 내려받는다 (일반 방문자에게는 전달되지 않음)
   let loading = null;
   const loadEditor = () => {
     if (PS.edit) return Promise.resolve();
+    // npm run dev 는 편집기를 페이지 끝에 이미 넣어 둔다. 파싱이 끝난 뒤 확인해서 두 번 불러오지 않게 한다.
+    if (DEV && document.readyState === 'loading') return new Promise(ok => addEventListener('DOMContentLoaded', () => ok(loadEditor())));
     return loading || (loading = new Promise((ok, no) => {
-      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'admin/edit.css'; document.head.appendChild(l);
-      const s = document.createElement('script'); s.src = 'admin/edit.js';
+      const dir = DEV ? 'dev/' : 'admin/';
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = dir + 'edit.css'; document.head.appendChild(l);
+      const s = document.createElement('script'); s.src = dir + 'edit.js';
       s.onload = ok;
       s.onerror = () => { loading = null; l.remove(); s.remove(); no(new Error('editor')); };
       document.body.appendChild(s);
@@ -58,6 +63,7 @@
     token: () => valid() ? tok() : null,
     api: API,
     open() {
+      if (DEV) { PS.toast('로컬에서는 로그인 없이 관리자 모드예요.'); return; }
       if (valid()) { if (confirm('로그아웃할까요?')) { put(null); sync(); PS.toast('로그아웃했습니다.'); } return; }
       ask();
     }

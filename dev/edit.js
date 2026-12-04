@@ -18,12 +18,12 @@
   };
   const edRect = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])];
   const clone = o => JSON.parse(JSON.stringify(o));
-  const newStep = () => ({ box: [], flow: [], x: {} });
+  const newStep = () => ({ box: [], flow: [], pop: [], x: {} });
   const edLoad = pn => {
-    const l = ((PS.D.pages[pn] || {}).steps || []).map(s => { const { box, flow, ...x } = clone(s); return { box: box || [], flow: flow || [], x }; });
+    const l = ((PS.D.pages[pn] || {}).steps || []).map(s => { const { box, flow, pop, ...x } = clone(s); return { box: box || [], flow: flow || [], pop: pop || [], x }; });
     return l.length ? l : [newStep()];
   };
-  const toStep = g => ({ ...(g.box.length ? { box: g.box } : {}), ...(g.flow.length ? { flow: g.flow } : {}), ...g.x });
+  const toStep = g => ({ ...(g.box.length ? { box: g.box } : {}), ...(g.flow.length ? { flow: g.flow } : {}), ...(g.pop.length ? { pop: g.pop } : {}), ...g.x });
   const edPrev = () => ed.g.map(toStep);
   const edSteps = () => edPrev().filter(s => Object.keys(s).length);
   const edText = () => '"steps": [\n' + edSteps().map(x => '  ' + JSON.stringify(x)).join(',\n') + '\n]';
@@ -37,6 +37,9 @@
 
   const cs = () => ed.g[ed.i];
   const selFlow = () => (ed.sel && ed.sel.t === 'flow' ? cs().flow[ed.sel.k] : null) || null;
+  const selPop = () => (ed.sel && ed.sel.t === 'pop' ? cs().pop[ed.sel.k] : null) || null;
+  const isPan = () => !!(PS.D.pages[ed.pn] || {}).pan;
+  const POPS = [['fade', '페이드'], ['up', '위로'], ['down', '아래로'], ['left', '왼쪽에서'], ['right', '오른쪽에서'], ['zoom', '확대'], ['wipe', '닦아내기'], ['rise', '흐림→선명'], ['pop', '톡']];
   const accentHex = () => { const v = getComputedStyle(root).getPropertyValue('--accent').trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : '#ff3f8c'; };
   const snap = () => JSON.stringify({ g: ed.g, i: ed.i, sel: ed.sel });
   function mut(fn, key) {
@@ -57,6 +60,9 @@
       svg += `<path class="draft" d="${pathD(pp, 0)}"/>` + ed.pts.map(([x, y]) => `<circle class="hd" cx="${x}" cy="${y}" r="8"/>`).join('');
     }
     svg += '</svg>';
+    const rb = (r, c) => `<i class="${c}" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px"></i>`;
+    g.pop.forEach((o, k) => { svg += rb(o.r, 'pbx' + ((hl && hl.t === 'pop' && hl.k === k) || (ed.sel && ed.sel.t === 'pop' && ed.sel.k === k) ? ' on' : '')); });
+    if (ed.dr) svg += rb(ed.dr, 'pbx on');
     if (hl && hl.t === 'box' && g.box[hl.k]) { const [x, y, w, h] = g.box[hl.k]; svg += `<i class="hlb" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${g.x.round ?? EDEF.round}px"></i>`; }
     o.innerHTML = svg;
   }
@@ -74,12 +80,18 @@
   function epRender() {
     if (!ed) return;
     const g = cs(), f = selFlow(), n = ed.g.length, x = g.x;
-    const sum = s => [s.box.length ? `박스 ${s.box.length}` : '', s.flow.length ? `선 ${s.flow.length}` : '', s.x.show || s.x.hide ? '부품' : ''].filter(Boolean).join(' · ') || '비어 있음';
+    const sum = s => [s.box.length ? `박스 ${s.box.length}` : '', s.flow.length ? `선 ${s.flow.length}` : '', s.pop.length ? `등장 ${s.pop.length}` : '', s.x.show || s.x.hide ? '부품' : ''].filter(Boolean).join(' · ') || '비어 있음';
     const fld = (sc, k, label, min, max, stp, v) => `<label class="fld"><span>${label}</span><output>${v}</output><input type="range" data-s="${sc}" data-k="${k}" min="${min}" max="${max}" step="${stp}" value="${v}"></label>`;
-    const rows = [...g.box.map((_, k) => ['box', k, `박스 ${k + 1}`]), ...g.flow.map((_, k) => ['flow', k, `선 ${k + 1}`])];
+    const rows = [...g.box.map((_, k) => ['box', k, `박스 ${k + 1}`]), ...g.flow.map((_, k) => ['flow', k, `선 ${k + 1}`]), ...g.pop.map((o, k) => ['pop', k, `등장 ${k + 1} · ${(POPS.find(p => p[0] === (o.a || 'fade')) || POPS[0])[1]}`])];
     const item = ([t, k, label]) => `<div class="it${ed.sel && ed.sel.t === t && ed.sel.k === k ? ' on' : ''}" data-act="sel" data-t="${t}" data-k="${k}" data-hl="${t}:${k}"><span>${label}</span><button data-act="rm" data-t="${t}" data-k="${k}">삭제</button></div>`;
     const dash = f ? (f.dash ?? EDEF.dash) : 0;
-    const settings = f
+    const pp = selPop();
+    const settings = pp
+      ? `<section><h5>등장 ${ed.sel.k + 1} 설정</h5><label class="ly"><span>효과</span><select data-s="pop" data-k="a">${POPS.map(([v, l]) => `<option value="${v}"${(pp.a || 'fade') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` +
+        `<label class="colr"><span>가림 색 ${pp.c && pp.c !== 'none' ? '' : '<small>(자동)</small>'}</span><input type="color" data-s="pop" data-k="c" value="${/^#/.test(pp.c || '') ? pp.c : '#ffffff'}"><button data-act="popauto" ${pp.c ? '' : 'disabled'}>자동</button></label>` +
+        `<label class="tg"><input type="checkbox" data-act2="popnone"${pp.c === 'none' ? ' checked' : ''}><span>가리지 않기 (배경 이미지에 원래 없는 요소일 때)</span></label>` +
+        `<p class="hint">이 단계 전에는 영역을 주변 배경색으로 가려 두었다가 효과와 함께 보여 줍니다. 배경이 무늬나 그라데이션이면 색을 직접 고르세요.</p></section>`
+      : f
       ? `<section><h5>선 ${ed.sel.k + 1} 설정</h5>${fld('flow', 'w', '굵기', 1, 12, 1, f.w ?? EDEF.w)}` +
         `<div class="seg"><button data-act="solid" class="${dash === 0 ? 'on' : ''}">실선</button><button data-act="dashed" class="${dash > 0 ? 'on' : ''}">점선</button></div>` +
         `<div class="gap"></div>${fld('flow', 'r', '꺾이는 모서리 둥글기', 0, 200, 2, f.r ?? EDEF.r)}` +
@@ -94,20 +106,20 @@
       `<div class="ep-h"><b>편집</b><span class="pg">${ed.pn}페이지</span><button data-act="exit">닫기</button></div>` +
       `<section><h5>단계 <small>스페이스 한 번에 한 단계</small></h5><div class="stp">${ed.g.map((s, i) => `<button data-act="step" data-i="${i}" class="${i === ed.i ? 'on' : ''}" title="${sum(s)}">${i + 1}</button>`).join('')}<button data-act="new" title="새 단계">＋</button></div>` +
       `<div class="row"><button data-act="mv-"${ed.i ? '' : ' disabled'}>◀ 앞으로</button><button data-act="mv+"${ed.i < n - 1 ? '' : ' disabled'}>뒤로 ▶</button><button data-act="dup">복제</button><button data-act="del">삭제</button></div>` +
-      `<p class="hint">${ed.i + 1}단계 · 한 단계에 박스와 선을 여러 개 함께 넣을 수 있어요.</p>` +
+      `<p class="hint">${ed.i + 1}단계 · 한 단계에 박스, 선, 등장을 여러 개 함께 넣을 수 있어요.</p>` +
       `<div class="items">${rows.length ? rows.map(item).join('') : '<p class="hint">아래에서 박스나 선을 추가하세요.</p>'}</div></section>` +
-      `<section><h5>추가</h5><div class="seg"><button data-act="tool-box" class="${ed.tool === 'box' ? 'on' : ''}">박스 그리기</button><button data-act="tool-line" class="${ed.tool === 'line' ? 'on' : ''}">선 그리기</button></div>` +
-      `<p class="hint">${ed.tool === 'box' ? '슬라이드를 드래그하면 그 부분이 밝아집니다.' : '슬라이드를 클릭해 점을 찍고 “선 완료”를 누르세요. 더블클릭으로도 끝낼 수 있어요.'}</p>` +
+      `<section><h5>추가</h5><div class="seg"><button data-act="tool-box" class="${ed.tool === 'box' ? 'on' : ''}">박스 그리기</button><button data-act="tool-line" class="${ed.tool === 'line' ? 'on' : ''}">선 그리기</button><button data-act="tool-pop" class="${ed.tool === 'pop' ? 'on' : ''}"${isPan() ? ' disabled' : ''}>등장 영역</button></div>` +
+      `<p class="hint">${ed.tool === 'box' ? '슬라이드를 드래그하면 그 부분이 밝아집니다.' : ed.tool === 'pop' ? '나타나게 할 요소를 여유 있게 드래그하세요. 이 단계에서 효과와 함께 보입니다.' : '슬라이드를 클릭해 점을 찍고 “선 완료”를 누르세요. 더블클릭으로도 끝낼 수 있어요.'}</p>` +
       (ed.tool === 'line' ? `<div class="row"><button data-act="finish" class="primary"${ed.pts.length > 1 ? '' : ' disabled'}>선 완료</button><button data-act="cancel-line"${ed.pts.length ? '' : ' disabled'}>취소</button></div>` : '') + '</section>' +
       settings + layerHtml2 +
       `<section><details class="code"${ed.codeOpen ? ' open' : ''}><summary>코드 보기</summary><pre id="epcode"></pre><div class="row"><button data-act="copy">코드 복사</button></div></details>` +
-      `<p class="hint">단축키: N 새 단계 · D 복제 · B 박스 · L 선 · 스페이스 미리보기 · Enter 선 완료 · Z 되돌리기 · S 저장 · Esc 닫기</p></section>` +
+      `<p class="hint">단축키: N 새 단계 · D 복제 · B 박스 · L 선 · A 등장 · 스페이스 미리보기 · Enter 선 완료 · Z 되돌리기 · S 저장 · Esc 닫기</p></section>` +
       `<div class="foot"><span id="epstate"></span><button data-act="undo">되돌리기</button><button data-act="play">▶ 미리보기</button><button class="primary" data-act="save">저장</button></div>`;
     epCode();
   }
   function edApply(instant) {
     PS.D.pages[ed.pn] = { ...ed.orig, steps: edPrev() };
-    PS.st = ed.i + 1; fx(!instant);
+    PS.st = ed.i + 1; PS.pops?.(); fx(!instant);
     epCode();
   }
   const edAll = () => { edOverlay(); epRender(); edApply(false); };
@@ -173,6 +185,8 @@
       case 'exit': return edExit();
       case 'tool-box': ed.tool = 'box'; ed.pts = []; ed.hover = null; break;
       case 'tool-line': ed.tool = 'line'; ed.pts = []; ed.sel = null; break;
+      case 'tool-pop': if (isPan()) return; ed.tool = 'pop'; ed.pts = []; ed.hover = null; break;
+      case 'popauto': { const o = selPop(); if (o) mut(() => { delete o.c; }); break; }
       case 'cancel-line': ed.pts = []; ed.hover = null; break;
       case 'finish': return edFinish();
       case 'step': ed.i = +d.i; ed.sel = null; ed.pts = []; break;
@@ -183,8 +197,8 @@
       case 'del': mut(() => { if (ed.g.length > 1) { ed.g.splice(ed.i, 1); ed.i = Math.min(ed.i, ed.g.length - 1); } else ed.g[0] = newStep(); ed.sel = null; }); break;
       case 'mv-': mut(() => { [ed.g[ed.i - 1], ed.g[ed.i]] = [ed.g[ed.i], ed.g[ed.i - 1]]; ed.i--; }); break;
       case 'mv+': mut(() => { [ed.g[ed.i + 1], ed.g[ed.i]] = [ed.g[ed.i], ed.g[ed.i + 1]]; ed.i++; }); break;
-      case 'sel': ed.sel = { t: d.t, k: +d.k }; ed.tool = 'box'; ed.pts = []; break;
-      case 'rm': mut(() => { (d.t === 'box' ? g.box : g.flow).splice(+d.k, 1); ed.sel = null; }); break;
+      case 'sel': ed.sel = { t: d.t, k: +d.k }; ed.tool = d.t === 'pop' ? 'pop' : 'box'; ed.pts = []; break;
+      case 'rm': mut(() => { g[d.t].splice(+d.k, 1); ed.sel = null; }); break;
       case 'solid': { const f = selFlow(); if (f) mut(() => { f.dash = 0; }); break; }
       case 'dashed': { const f = selFlow(); if (f) mut(() => { f.dash = 10; f.gap = 8; }); break; }
       case 'nocolor': { const f = selFlow(); if (f) mut(() => { delete f.color; }); break; }
@@ -195,7 +209,7 @@
     }
     edAll();
   }
-  const EKEYS = { Escape: 'esc', e: 'exit', n: 'new', d: 'dup', b: 'tool-box', l: 'tool-line', Enter: 'finish', '[': 'prev', ']': 'next', Delete: 'delsel', z: 'undo', c: 'copy', s: 'save', ' ': 'play' };
+  const EKEYS = { Escape: 'esc', e: 'exit', n: 'new', d: 'dup', b: 'tool-box', l: 'tool-line', a: 'tool-pop', Enter: 'finish', '[': 'prev', ']': 'next', Delete: 'delsel', z: 'undo', c: 'copy', s: 'save', ' ': 'play' };
   function editKey(e) {
     const k = e.key, t = e.target;
     if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !['range', 'checkbox', 'color'].includes(t.type)))) return;
@@ -227,6 +241,7 @@
       if (!d) { if (ed.tool === 'line' && ed.pts.length) { ed.hover = p; edOverlay(); } return; }
       if (d.kind === 'pt') { d.f.points[d.j] = p; d.moved = true; edOverlay(); edApply(true); return; }
       const r = edRect(d.p0, p);
+      if (ed.tool === 'pop') { ed.dr = r; edOverlay(); return; }
       spot([...d.rects, { x: r[0], y: r[1], w: r[2], h: r[3] }], true, !!g.x.ring, g.x.dim, g.x.round, g.x.ringW);
     } else {
       const d = ed.d;
@@ -234,7 +249,11 @@
       ed.d = null;
       if (d.kind === 'pt') { if (d.moved) ed.dirty = true; else ed.undo.pop(); edAll(); return; }
       const r = edRect(d.p0, edPt(e));
-      if (r[2] >= 10 && r[3] >= 10) mut(() => { g.box.push(r); ed.sel = { t: 'box', k: g.box.length - 1 }; });
+      ed.dr = null;
+      if (r[2] >= 10 && r[3] >= 10) {
+        if (ed.tool === 'pop') mut(() => { g.pop.push({ r, a: 'up' }); ed.sel = { t: 'pop', k: g.pop.length - 1 }; ed.tool = 'pop'; });
+        else mut(() => { g.box.push(r); ed.sel = { t: 'box', k: g.box.length - 1 }; });
+      }
       edAll();
     }
   };
@@ -248,7 +267,7 @@
   ep.addEventListener('input', e => {
     const t = e.target;
     if (!ed || !t.dataset.k) return;
-    const o = t.dataset.s === 'flow' ? selFlow() : cs().x;
+    const o = t.dataset.s === 'flow' ? selFlow() : t.dataset.s === 'pop' ? selPop() : cs().x;
     if (!o) return;
     mut(() => { o[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.type === 'range' ? +t.value : t.value; }, 'f:' + t.dataset.s + t.dataset.k);
     if (t.type === 'range') t.parentElement.querySelector('output').textContent = t.value;
@@ -266,7 +285,11 @@
         if (!x.hide.length) delete x.hide;
       });
       edAll();
-    } else if (t.dataset.k === 'color' || t.type === 'checkbox') epRender();
+    } else if (t.dataset.act2 === 'popnone') {
+      const o = selPop();
+      if (o) mut(() => { if (t.checked) o.c = 'none'; else delete o.c; });
+      edAll();
+    } else if (t.dataset.s === 'pop' || t.dataset.k === 'color' || t.type === 'checkbox') epRender();
     if (t.tagName === 'SELECT' && t.blur) t.blur();
   });
   ep.addEventListener('toggle', e => { if (ed && e.target.tagName === 'DETAILS') ed.codeOpen = e.target.open; }, true);

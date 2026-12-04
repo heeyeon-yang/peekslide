@@ -12,12 +12,19 @@ const okFlow = f =>
   f && typeof f === "object" && Array.isArray(f.points) && f.points.length > 1 &&
   f.points.every(p => Array.isArray(p) && p.length === 2 && p.every(num)) &&
   Object.entries(f).every(([k, v]) => k === "points" || (FLOW_NUM.includes(k) && num(v)) || (FLOW_BOOL.includes(k) && typeof v === "boolean") || (k === "color" && typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v)));
-const KEYS = ["box", "flow", "show", "hide", "ring", ...STEP_NUM];
+// 등장: { r: [x,y,w,h], a?: 효과 이름, c?: "#rrggbb" | "none" }
+const okPop = o =>
+  o && typeof o === "object" && !Array.isArray(o) && okBox(o.r) &&
+  Object.keys(o).every(k => ["r", "a", "c"].includes(k)) &&
+  (o.a === undefined || (typeof o.a === "string" && /^[a-z]{2,10}$/.test(o.a))) &&
+  (o.c === undefined || o.c === "none" || (typeof o.c === "string" && /^#[0-9a-fA-F]{6}$/.test(o.c)));
+const KEYS = ["box", "flow", "pop", "show", "hide", "ring", ...STEP_NUM];
 const okStep = s =>
   s && typeof s === "object" && !Array.isArray(s) &&
   Object.keys(s).every(k => KEYS.includes(k)) &&
   (s.box === undefined || (Array.isArray(s.box) && s.box.every(okBox))) &&
   (s.flow === undefined || (Array.isArray(s.flow) && s.flow.every(okFlow))) &&
+  (s.pop === undefined || (Array.isArray(s.pop) && s.pop.every(okPop))) &&
   (s.show === undefined || okIds(s.show)) &&
   (s.hide === undefined || okIds(s.hide)) &&
   (s.ring === undefined || typeof s.ring === "boolean") &&

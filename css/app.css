@@ -138,3 +138,29 @@ body.edit #bE{display:none}
 #pks{position:absolute;inset:0}
 .fcm{position:absolute;left:0;top:0;offset-anchor:50% 50%;offset-rotate:auto;opacity:0}
 .fic{display:flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid;border-radius:50%;box-shadow:0 4px 14px rgba(30,60,120,.16);-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4)}
+
+/* 등장(pop): 가림막(.pcv) 위로 같은 이미지 조각(.ppc)이 효과와 함께 나타남. 효과는 fx.css의 .lyr[data-a] 를 그대로 씀 */
+#pops{position:absolute;inset:0;pointer-events:none}
+#pops .pcv{position:absolute}
+#pops .ppc{display:block;background-repeat:no-repeat}
+/* 등장 속도: 부품 레이어(.lyr)보다 약 1.5배 느리게. 더 느리게 하려면 숫자만 키우면 됨 */
+#pops .ppc{transition:opacity .7s ease,transform .85s cubic-bezier(.2,.8,.2,1),clip-path .9s cubic-bezier(.2,.8,.2,1),filter .7s ease}
+#pops.still .lyr{transition:none!important}
+
+/* 함께 발표 */
+#bL{display:none}
+body.admin #bL,body.dev #bL{display:inline-flex}
+#bL[hidden],body.live #bL{display:none!important}
+#live{position:fixed;left:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text);box-shadow:var(--shadow);font-size:13px}
+#live[hidden],body.present #live{display:none}
+#live .dot{width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px color-mix(in srgb,#2fbf71 25%,transparent)}
+#live .dot.off{background:#d33;box-shadow:none}
+#live b.me{color:var(--accent-ink)}
+#live .who{color:var(--muted)}
+#live button{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+#live button:hover{border-color:var(--accent);color:var(--accent)}
+dialog.live-d{width:min(460px,calc(100% - 40px))}
+dialog.live-d .sub{margin:-6px 0 14px;color:var(--muted);font-size:13px;line-height:1.5}
+dialog.live-d .lr{display:grid;gap:6px;margin:0 0 10px;font-size:13px}
+dialog.live-d .lr small,dialog.live-d .lk small{color:var(--muted)}
+dialog.live-d .lk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}

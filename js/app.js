@@ -1,12 +1,14 @@
 (() => {
   const DECKS = window.DECKS || {}, $ = s => document.querySelector(s), root = document.documentElement, body = document.body;
   const rng = ([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-  let D = null, deckId = null, SL = [], scope = 'all', cur = 1, fi = 0, st = 0, pendingLast = false, tok = 0;
+  let D = null, deckId = null, SL = [], scope = 'all', cur = 1, fi = 0, st = 0, pendingLast = false, pendingAt = null, tok = 0;
   let sp = [], spA = 0, raf = 0;
   const EDEF = { dim: .62, round: 14, ringW: 3, w: 3, dash: 10, gap: 8, r: 0, dotR: 5, dots: 1, dur: 2.2 };
   const H = (...a) => '#/d/' + [deckId, ...a].join('/');
+  // 실시간 세션(body.live)도 발표 모드와 같은 슬라이드 구성을 쓴다. 그래야 접속자마다 페이지와 단계가 어긋나지 않는다.
+  const isPres = () => body.classList.contains('present') || body.classList.contains('live');
   // pages[n].present: 발표 모드에서만 덮어쓰는 설정 (img, layers, steps, skip 등)
-  const pinfo = n => { const p = D.pages[n] || {}; return { title: `${n}페이지`, ...p, ...(body.classList.contains('present') && p.present || {}) }; };
+  const pinfo = n => { const p = D.pages[n] || {}; return { title: `${n}페이지`, ...p, ...(isPres() && p.present || {}) }; };
   const slideOf = id => SL.find(s => s.id === id);
   const frameOf = n => SL.find(s => s.frames.includes(n));
   const lastOf = s => s.frames[s.frames.length - 1];
@@ -162,6 +164,55 @@
     return v;
   };
 
+  // 등장(pop): 슬라이드 이미지의 한 영역을 단계에 맞춰 나타나게 한다.
+  // 그 영역은 처음에 주변 배경색(.pcv)으로 가려 두고, 같은 이미지를 잘라 낸 조각(.ppc)이 효과와 함께 올라온다.
+  const POPA = ['fade', 'up', 'down', 'left', 'right', 'zoom', 'wipe', 'rise', 'pop'];
+  let bgc = { src: '', ctx: null };
+  const bgCtx = (src, im) => {
+    if (bgc.src === src) return bgc.ctx;
+    if (!im || !im.naturalWidth) return null;
+    try {
+      const c = document.createElement('canvas'); c.width = 1920; c.height = 1080;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(im, 0, 0, 1920, 1080); x.getImageData(0, 0, 1, 1);
+      bgc = { src, ctx: x }; return x;
+    } catch (e) { return null; }
+  };
+  // 박스 바로 바깥 3px 띠의 색 중앙값 = 가림막 색
+  const edgeColor = (x, [bx, by, bw, bh]) => {
+    const px = [], m = 3;
+    const take = (X, Y, W, Hh) => {
+      const x0 = Math.max(0, Math.round(X)), y0 = Math.max(0, Math.round(Y)), x1 = Math.min(1920, Math.round(X + W)), y1 = Math.min(1080, Math.round(Y + Hh));
+      if (x1 <= x0 || y1 <= y0) return;
+      const d = x.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+      for (let i = 0; i < d.length; i += 12) px.push([d[i], d[i + 1], d[i + 2]]);
+    };
+    take(bx - m, by - m, bw + 2 * m, m); take(bx - m, by + bh, bw + 2 * m, m); take(bx - m, by, m, bh); take(bx + bw, by, m, bh);
+    if (!px.length) return '#ffffff';
+    const med = k => { const v = px.map(p => p[k]).sort((a, b) => a - b); return v[v.length >> 1]; };
+    return '#' + [0, 1, 2].map(k => med(k).toString(16).padStart(2, '0')).join('');
+  };
+  const popList = pn => steps(pn).flatMap((s, j) => (s.pop || []).filter(o => Array.isArray(o.r)).map(o => ({ ...o, k: j + 1 })));
+  const popRender = (pn, k, im) => {
+    const w = $('#pops'); if (!w) return;
+    const L = pinfo(pn).pan ? [] : popList(pn);
+    if (!L.length) { w.innerHTML = ''; return; }
+    const src = imgOf(pn), ctx = bgCtx(src, im);
+    if (!ctx && !im) { const i2 = new Image(); i2.onload = () => { if (curPage() === pn) popRender(pn, st, i2); }; i2.src = src; }
+    w.innerHTML = L.map(o => {
+      const [x, y, ww, h] = o.r, pos = `left:${x}px;top:${y}px;width:${ww}px;height:${h}px`;
+      const c = o.c || (ctx ? edgeColor(ctx, o.r) : '#ffffff');
+      return (o.c === 'none' ? '' : `<i class="pcv" style="${pos};background:${c}"></i>`) +
+        `<i class="lyr ppc${o.k <= k ? ' on' : ''}" data-k="${o.k}" data-a="${POPA.includes(o.a) ? o.a : 'fade'}" style="${pos};background-image:url('${src}');background-size:1920px 1080px;background-position:${-x}px ${-y}px"></i>`;
+    }).join('');
+  };
+  const popToggle = (k, anim) => {
+    const w = $('#pops'); if (!w) return;
+    w.classList.toggle('still', !anim);
+    w.querySelectorAll('.ppc').forEach(el => el.classList.toggle('on', +el.dataset.k <= k));
+    if (!anim) void w.offsetWidth;
+  };
+
   const FXSVG = '<svg viewBox="0 0 1920 1080"><defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><rect width="1920" height="1080" fill="#fff"/><g id="mh"></g></mask></defs><rect id="dimr" class="dim" width="1920" height="1080" mask="url(#m)" opacity="0"/><g id="rings"></g></svg>';
   const lerp = (a, b, t) => a + (b - a) * t, ease = t => 1 - Math.pow(1 - t, 3);
   function spot(to, instant, ring, alpha, round, ringW) {
@@ -265,6 +316,7 @@
     const fa = h?.flow || [], pkw = $('#pks');
     if (fl) { fl.classList.toggle('still', !anim); fl.innerHTML = fa.filter(f => !f.pk || !pkw).map(flowHtml).join(''); fl.ownerSVGElement?.setCurrentTime?.(0); runPk(fl); }
     if (pkw) { pkw.innerHTML = fa.filter(f => f.pk).map(cometHtml).join(''); runPk(pkw); }
+    popToggle(st, anim);
     const vis = visAt(pn, st);
     document.querySelectorAll('#lyrs .lyr').forEach(el => el.classList.toggle('on', vis.has(el.dataset.id) || !!el.dataset.auto));
     // focus 레이어: 현재 단계 하이라이트(box) 안이면 .focus(움직임), 밖이면 .out(어둡게)
@@ -278,6 +330,7 @@
     const total = s.frames.reduce((a, p) => a + steps(p).length, 0) + s.frames.length - 1;
     const k = s.frames.slice(0, fi).reduce((a, p) => a + steps(p).length + 1, 0) + st;
     $('#pos').textContent = `${l.findIndex(x => x.id === cur) + 1} / ${l.length}` + (total ? ` · 단계 ${k}/${total}` : '');
+    PS.live?.moved({ p: cur, f: fi, s: st });
   }
   const qa = id => {
     const s = slideOf(id), i = pinfo(id);
@@ -290,7 +343,7 @@
   let retTo = 0;
   const renderNav = pn => {
     const el = $('#nav2'); if (!el) return;
-    const pres = body.classList.contains('present');
+    const pres = isPres();
     if (!pres || cur === retTo) retTo = 0;
     const j = pres ? (pinfo(pn).jump || []) : [];
     el.innerHTML = (j.length ? `<div class="jbar">${j.map(x => `<button class="jb" data-go="${x.page}">${x.label}</button>`).join('')}</div>` : '')
@@ -303,14 +356,15 @@
       if (t !== tok) return;
       if (pinfo(pn).pan && im.naturalWidth) dims[pn] = { w: im.naturalWidth, h: im.naturalHeight };
       st = Math.min(st, steps(pn).length);
-      if (!$('#fxwrap')) { stage.innerHTML = `<div id="fxwrap">${FXSVG}</div><div id="lyrs"></div><div id="flowwrap"><svg viewBox="0 0 1920 1080"><g id="flows"></g></svg><div id="pks"></div></div><div id="nav2"></div><div id="edit"></div>`; sp = []; spA = 0; }
+      if (!$('#fxwrap')) { stage.innerHTML = `<div id="pops"></div><div id="fxwrap">${FXSVG}</div><div id="lyrs"></div><div id="flowwrap"><svg viewBox="0 0 1920 1080"><g id="flows"></g></svg><div id="pks"></div></div><div id="nav2"></div><div id="edit"></div>`; sp = []; spA = 0; }
       if (slideSwap) spot([], true);
       const olds = [...stage.querySelectorAll('.sl')];
       const el = document.createElement('div');
       el.className = 'sl' + (olds.length ? ' in' : '');
       el.innerHTML = media(pn);
-      stage.insertBefore(el, $('#fxwrap'));
+      stage.insertBefore(el, $('#pops'));
       $('#lyrs').innerHTML = layerHtml(pn, visAt(pn, st));
+      popRender(pn, st, im);
       renderNav(pn);
       void $('#lyrs').offsetWidth; // auto 레이어가 처음부터 애니메이션되도록 스타일 확정
       setTimeout(() => olds.forEach(o => o.remove()), 220);
@@ -334,6 +388,8 @@
   document.addEventListener('ended', e => { const v = e.target; if (v.classList?.contains('xv')) v.dataset.ended = '1'; }, true);
   document.addEventListener('play', e => { const v = e.target; if (v.classList?.contains('xv')) delete v.dataset.ended; }, true);
   const step = d => {
+    if (PS.live && !PS.live.can()) return;
+    PS.live?.user();
     const v = xv();
     if (v) {
       if (v.classList.contains('play')) { if (d < 0) { xStop(v); return; } v.pause(); v.dataset.done = '1'; } // 다음: 줄어들지 않고 전체 화면에서 바로 다음 페이지로
@@ -360,6 +416,7 @@
       if (!s) { location.hash = H('all'); return; }
       if (s.id !== +h[3]) { location.hash = H('p', s.id); return; }
       body.classList.add('viewing');
+      if (pendingAt) { const a = pendingAt; pendingAt = null; pendingLast = false; view(s.id, a.f, a.s); return; }
       const f = pendingLast ? s.frames.length - 1 : 0;
       view(s.id, f, pendingLast ? 1e6 : 0); pendingLast = false;
     } else {
@@ -373,7 +430,7 @@
   // 발표 모드 전환 시 슬라이드 목록(skip)과 현재 페이지(present 설정)를 다시 계산
   let modeP = false;
   const remode = () => {
-    const p = body.classList.contains('present');
+    const p = isPres();
     if (!D || p === modeP) return;
     modeP = p; SL = buildSlides(D);
     if (!body.classList.contains('viewing')) return;
@@ -453,7 +510,7 @@
   $('#bNext').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); step(1); };
   $('#stage').addEventListener('click', e => {
     const g = e.target.closest('[data-go]');
-    if (g) { e.stopPropagation(); const to = +g.dataset.go; retTo = g.dataset.ret ? 0 : cur; location.hash = H('p', to); return; }
+    if (g) { e.stopPropagation(); if (PS.live && !PS.live.can()) return; PS.live?.user(); const to = +g.dataset.go; retTo = g.dataset.ret ? 0 : cur; location.hash = H('p', to); return; }
     if (PS.edit?.active() || e.target.closest('.vid:not(.xv)')) return;
     const v = xv();
     if (v?.classList.contains('play')) { if (v.dataset.ended || v.ended) step(1); else if (e.target !== v) v.paused ? v.play() : v.pause(); return; }
@@ -486,7 +543,7 @@
     else if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); step(1); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); step(-1); }
     else if (/^p$/i.test(k)) body.classList.contains('present') ? endPresent() : present();
-    else if (/^r$/i.test(k) && retTo) { const t = retTo; retTo = 0; location.hash = H('p', t); }
+    else if (/^r$/i.test(k) && retTo && !(PS.live && !PS.live.can())) { PS.live?.user(); const t = retTo; retTo = 0; location.hash = H('p', t); }
     else if (/^q$/i.test(k)) toggleQA();
     else if (/^e$/i.test(k)) PS.edit?.on();
     else if (k === 'Escape') body.classList.contains('present') ? endPresent() : back();
@@ -495,10 +552,25 @@
   new ResizeObserver(fit).observe($('#area'));
   addEventListener('resize', markChip);
   document.fonts?.ready.then(markChip);
+  // 실시간 세션에서 받은 위치로 이동 (p: 슬라이드 id, f: 묶음 안 프레임, s: 단계)
+  const goto = (p, f, s) => {
+    if (!D) return;
+    const sl = slideOf(p); if (!sl) return;
+    if (!slides().some(x => x.id === p)) scope = 'all';
+    if (body.classList.contains('viewing') && cur === p && !PS.edit?.active()) {
+      if (fi === f) { if (st !== s) { st = Math.min(s, steps(sl.frames[fi]).length); fx(true); } return; }
+      fi = Math.min(f, sl.frames.length - 1); st = s; show(false, true); return;
+    }
+    pendingAt = { f, s };
+    const to = H('p', p);
+    if (location.hash === to) route(); else location.hash = to;
+  };
   // 로컬 편집 모듈이 붙는 접점. 배포본에서는 PS.edit 가 null 이다.
   const PS = window.PS = {
-    $, body, root, toast, fx, spot, steps, curPage, pathD, EDEF, edit: null, admin: null,
-    get D() { return D; }, get st() { return st; }, set st(v) { st = v; }
+    $, body, root, toast, fx, spot, steps, curPage, pathD, EDEF, edit: null, admin: null, live: null,
+    goto, remode, isPres, pops: () => D && body.classList.contains('viewing') && popRender(curPage(), st),
+    get D() { return D; }, get deckId() { return deckId; }, get st() { return st; }, set st(v) { st = v; },
+    get pos() { return { p: cur, f: fi, s: st }; }
   };
   route();
 })();
